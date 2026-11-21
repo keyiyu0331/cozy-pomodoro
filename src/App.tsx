@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import styles from './App.module.css';
 import { useAmbientAudio } from './audio/useAmbientAudio';
+import { isDesktopApp } from './desktop/desktop';
 import { HistoryView } from './components/HistoryView';
 import { IntentionDialog } from './components/IntentionDialog';
 import { Mixer } from './components/Mixer';
@@ -94,6 +95,9 @@ export default function App() {
   return (
     <>
       <Scene />
+      {/* The desktop app has no title bar, so this invisible strip along the
+          top is what you grab to move the window. */}
+      {isDesktopApp && <div className={styles.dragStrip} data-tauri-drag-region />}
       <main className={styles.app} data-phase={timer.phase}>
       <TimerPanel
         phaseLabel={phaseLabel}

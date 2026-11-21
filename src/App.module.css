@@ -28,3 +28,13 @@
   display: flex;
   gap: 12px;
 }
+
+/* Desktop app only: stands in for the missing title bar (see App.tsx). */
+.dragStrip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  z-index: 1000;
+}

@@ -67,6 +67,10 @@ The window opens at 1280×720, exactly four times the 320×180 scene, so the
 whole background is visible. (The scene always fills the window at a
 whole-number size; at other window shapes its edges are cropped.)
 
+The window has no title bar: the scene runs right to the top edge, with the
+red, yellow and green buttons floating over it. Drag the window by its top
+edge (an invisible strip, 28 pixels tall).
+
 Closing the window with the red "x" only hides it: the app keeps running, the
 timer and sounds carry on, and the window comes back when the session ends.
 Click the Dock icon or the timer in the menu bar to show it sooner. To really quit, use Cozy Pomodoro →
