@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import styles from './App.module.css';
 import { useAmbientAudio } from './audio/useAmbientAudio';
+import { useClickSounds } from './audio/useClickSounds';
 import { isDesktopApp } from './desktop/desktop';
 import { HistoryView } from './components/HistoryView';
 import { IntentionDialog } from './components/IntentionDialog';
@@ -39,6 +40,7 @@ export default function App() {
 
   useShortcuts();
   useAmbientAudio();
+  useClickSounds();
   useReviewPrompt();
 
   // Read saved history from IndexedDB once, when the app opens.

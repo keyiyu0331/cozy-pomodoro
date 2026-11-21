@@ -30,6 +30,12 @@ export function unlockAudio(): void {
   }
 }
 
+/** The one shared sound output (also used by the button sounds), or null. */
+export function audioContext(): AudioContext | null {
+  unlockAudio();
+  return ctx;
+}
+
 /** Play a chime. `volume` is 0..1. */
 export function playChime(name: string, volume: number): void {
   unlockAudio();

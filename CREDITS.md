@@ -25,7 +25,7 @@ were matched to the downloaded files by their length and format; confirm them
 against what was actually downloaded.
 
 The end-of-phase chimes are synthesised live in the browser by `src/audio/chime.ts`
-(no audio file).
+(no audio file). So are the button-press sounds, by `src/audio/clickSound.ts`.
 
 ## Art
 

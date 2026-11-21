@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: Settings = {
   notifications: true,
   chime: 'soft',
   chimeVolume: 0.6,
+  clickSound: 'tap',
   ambientMode: 'focusOnly',
   layerVolumes: {},
   masterVolume: 0.7,

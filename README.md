@@ -26,6 +26,15 @@ Then open the address it prints (usually http://localhost:5173).
 | `npm run process-audio` | Rebuild the sound files from raw recordings in `audio/` (needs ffmpeg). Add names to rebuild only some: `npm run process-audio -- rain water`. It warns if a loop is uneven at its loop point; for a recording that fades in, raise its `skipStart` in the script's table |
 | `npm run generate-icons` | Regenerate the app icons |
 
+## Button sounds
+
+Every button makes a small sound when pressed. Choose it under Settings →
+Sounds → "Button sound": Wooden tap, Soft pop, Keyboard click, or Off. It
+shares the volume slider with the chime, and the mixer's Mute button silences
+it too. The sounds are made in code (`src/audio/clickSound.ts`), and one
+page-wide listener (`src/audio/useClickSounds.ts`) plays them, so new buttons
+get the sound automatically.
+
 ## Live site
 
 The app is published at https://keyiyu0331.github.io/cozy-pomodoro/ and is
@@ -108,7 +117,7 @@ src/
   scene/       the pixel scene: theme data, layers, weather, wind, trees, renderer
   lab/         the /wind-lab debug page
   desktop/     glue for the desktop app (does nothing on the website)
-  audio/       sound layers, mix logic, Howler wrapper, chime
+  audio/       sound layers, mix logic, Howler wrapper, chime, button sounds
   components/  the panels and dialogs
   lib/         stats, export/import, retention, review logic
 src-tauri/     the desktop app's native side (Rust) and its settings

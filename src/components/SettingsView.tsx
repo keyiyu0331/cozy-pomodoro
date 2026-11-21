@@ -2,6 +2,7 @@
 // each change back with update(); the store saves them to localStorage.
 
 import { CHIMES, playChime } from '../audio/chime';
+import { CLICK_SOUNDS, CLICK_SOUND_OFF, playClick } from '../audio/clickSound';
 import { isDesktopApp } from '../desktop/desktop';
 import { POP_UP_OPTIONS } from '../desktop/popUp';
 import { requestNotificationPermission } from '../lib/notifications';
@@ -83,9 +84,9 @@ export function SettingsView() {
           onChange={(e) => s.update({ reducedMotion: e.target.checked })} />
       </label>
 
-      <h2 className={styles.heading}>Chime</h2>
+      <h2 className={styles.heading}>Sounds</h2>
       <label className={styles.row}>
-        <span>Sound</span>
+        <span>Chime</span>
         <select className={styles.select} value={s.chime}
           onChange={(e) => {
             s.update({ chime: e.target.value });
@@ -94,6 +95,19 @@ export function SettingsView() {
           {Object.entries(CHIMES).map(([id, chime]) => (
             <option key={id} value={id}>{chime.label}</option>
           ))}
+        </select>
+      </label>
+      <label className={styles.row}>
+        <span>Button sound</span>
+        <select className={styles.select} value={s.clickSound}
+          onChange={(e) => {
+            s.update({ clickSound: e.target.value });
+            playClick(e.target.value, s.chimeVolume);
+          }}>
+          {Object.entries(CLICK_SOUNDS).map(([id, sound]) => (
+            <option key={id} value={id}>{sound.label}</option>
+          ))}
+          <option value={CLICK_SOUND_OFF}>Off</option>
         </select>
       </label>
       <label className={styles.row}>

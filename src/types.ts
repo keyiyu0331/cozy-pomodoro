@@ -15,6 +15,8 @@ export interface Settings {
   notifications: boolean;
   chime: string;
   chimeVolume: number; // 0..1
+  /** Which button-press sound to play (a key of CLICK_SOUNDS), or 'off'. */
+  clickSound: string;
   // The fields below are not used until later phases, but are stored from the
   // start so saved settings never need to change shape.
   ambientMode: 'always' | 'focusOnly' | 'off';
