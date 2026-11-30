@@ -44,6 +44,17 @@ export function formatMinutes(minutes: number): string {
   return minutes < 10 && !Number.isInteger(minutes) ? minutes.toFixed(1) : String(Math.round(minutes));
 }
 
+/**
+ * For totals, where hours read more easily than minutes: 400 → 6.7 h,
+ * 150 → 2.5 h, 120 → 2 h. Under one hour it stays in minutes (25 → 25 min),
+ * so a short day does not show as "0.4".
+ */
+export function hoursOrMinutes(minutes: number): { value: string; unit: 'h' | 'min' } {
+  if (minutes < 60) return { value: formatMinutes(minutes), unit: 'min' };
+  const hours = Math.round(minutes / 6) / 10; // one decimal place
+  return { value: String(hours), unit: 'h' };
+}
+
 // ---------- calendar helpers ----------
 
 /** "2026-03-07" → a Date at local midnight of that day. */

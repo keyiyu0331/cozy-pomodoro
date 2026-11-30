@@ -10,6 +10,7 @@ import {
   currentStreak,
   dayKey,
   formatMinutes,
+  hoursOrMinutes,
   heatmapWeeks,
   parseDay,
   sessionsOnDay,
@@ -48,6 +49,7 @@ export function HistoryView() {
   const [selectedDay, setSelectedDay] = useState(today);
 
   const streak = currentStreak(sessions, now);
+  const total = hoursOrMinutes(totalMinutes(sessions));
   const monday = weekStart(selectedDay);
   const daySessions = sessionsOnDay(sessions, selectedDay);
   const review = reviews.find((r) => r.date === selectedDay);
@@ -66,7 +68,7 @@ export function HistoryView() {
           <strong>{streak}</strong> day streak
         </div>
         <div>
-          <strong>{formatMinutes(totalMinutes(sessions))}</strong> min in all
+          <strong>{total.value}</strong> {total.unit === 'h' ? 'hours' : 'min'} in all
         </div>
       </div>
 

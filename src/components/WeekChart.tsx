@@ -2,7 +2,7 @@
 // A "dumb" component: it gets the numbers (from lib/stats.ts weekByTag) and
 // the tag list, and draws them with plain boxes — no chart library.
 
-import { formatMinutes, parseDay, type DayBar } from '../lib/stats';
+import { formatMinutes, hoursOrMinutes, parseDay, type DayBar } from '../lib/stats';
 import type { Tag } from '../types';
 import styles from './WeekChart.module.css';
 
@@ -32,12 +32,18 @@ export function WeekChart({ bars, tags, today }: Props) {
     .map((tag) => ({ tag, minutes: bars.reduce((sum, b) => sum + minutesFor(b, tag.id), 0) }))
     .filter((entry) => entry.minutes > 0);
 
+  // Above each bar: "2.5h", or "25m" for a day under one hour.
+  const barLabel = (minutes: number) => {
+    const { value, unit } = hoursOrMinutes(minutes);
+    return `${value}${unit === 'h' ? 'h' : 'm'}`;
+  };
+
   return (
     <div>
-      <div className={styles.chart} role="img" aria-label="Focus minutes per day this week, by tag">
+      <div className={styles.chart} role="img" aria-label="Focus time per day this week, by tag">
         {bars.map((bar) => (
           <div key={bar.day} className={styles.column}>
-            <span className={styles.value}>{bar.total > 0 ? formatMinutes(bar.total) : ''}</span>
+            <span className={styles.value}>{bar.total > 0 ? barLabel(bar.total) : ''}</span>
             <div className={styles.track}>
               <div className={styles.bar} style={{ height: `${(bar.total / scaleMax) * 100}%` }}>
                 {series.map((tag) => {

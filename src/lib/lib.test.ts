@@ -10,6 +10,7 @@ import {
   currentStreak,
   dayKey,
   formatMinutes,
+  hoursOrMinutes,
   growthLevel,
   heatmapWeeks,
   minutesByDay,
@@ -118,6 +119,14 @@ describe('stats', () => {
     expect(formatMinutes(25)).toBe('25');
     expect(formatMinutes(0.1)).toBe('0.1');
     expect(formatMinutes(35.5)).toBe('36');
+  });
+
+  it('hoursOrMinutes switches to hours from one hour up', () => {
+    expect(hoursOrMinutes(400)).toEqual({ value: '6.7', unit: 'h' });
+    expect(hoursOrMinutes(150)).toEqual({ value: '2.5', unit: 'h' });
+    expect(hoursOrMinutes(120)).toEqual({ value: '2', unit: 'h' });
+    expect(hoursOrMinutes(60)).toEqual({ value: '1', unit: 'h' });
+    expect(hoursOrMinutes(59)).toEqual({ value: '59', unit: 'min' });
   });
 });
 
