@@ -44,7 +44,7 @@ No third-party image files are used.
 | File | Source | Licence |
 |---|---|---|
 | `RasterForge.ttf` | Raster Forge by GGBotNet, from Fontspace (https://www.fontspace.com/raster-forge-font-f135159) | Public domain (CC0 1.0) — full text in `public/assets/fonts/CC0-RasterForge.txt` |
-| `PixelOperator.ttf` | Pixel Operator (regular) by Jayvee Enaguas (HarvettFox96), from DaFont (https://www.dafont.com/pixel-operator.font) | Public domain (CC0 1.0) — full text in `public/assets/fonts/CC0-PixelOperator.txt` |
+| `PixelOperatorHB.ttf` | Pixel Operator (half bold) by Jayvee Enaguas (HarvettFox96), from DaFont (https://www.dafont.com/pixel-operator.font) | Public domain (CC0 1.0) — full text in `public/assets/fonts/CC0-PixelOperator.txt` |
 
 Raster Forge is used for labels and buttons; Pixel Operator for typed text
 (notes, intentions, reviews). Characters neither font has, such as Chinese or

@@ -15,10 +15,11 @@
 
 /* The font for typed text: Pixel Operator by Jayvee Enaguas (public domain,
    CC0 — see CREDITS.md). A pixel font too, but with real lowercase letters,
-   so sentences stay easy to read. Only the regular weight is used. */
+   so sentences stay easy to read. This is its "half bold" version (HB):
+   the regular one looked too thin next to Raster Forge. */
 @font-face {
   font-family: 'Pixel Operator';
-  src: url('/assets/fonts/PixelOperator.ttf') format('truetype');
+  src: url('/assets/fonts/PixelOperatorHB.ttf') format('truetype');
   font-weight: 400;
   font-display: swap;
 }
