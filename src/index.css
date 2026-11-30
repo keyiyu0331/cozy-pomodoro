@@ -41,6 +41,8 @@
   /* ...and a softer pixel font, with lowercase, for things you type and read
      at length. Characters it lacks (Chinese, emoji...) fall back to the
      system font. */
+  /* Colour of typed text where it is shown back to you (History, reviews). */
+  --typed-ink: #b0cbe6;
   --font-text: 'Pixel Operator', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 

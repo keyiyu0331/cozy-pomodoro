@@ -114,7 +114,7 @@
   font-family: var(--font-text);
   margin: 0;
   font-size: 16px;
-  color: var(--ink-soft);
+  color: var(--typed-ink);
   overflow-wrap: anywhere;
 }
 

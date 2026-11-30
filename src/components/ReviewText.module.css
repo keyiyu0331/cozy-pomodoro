@@ -9,6 +9,7 @@
   margin: 0;
   font-family: var(--font-text);
   font-size: 16px;
+  color: var(--typed-ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

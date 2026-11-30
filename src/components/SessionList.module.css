@@ -26,7 +26,7 @@
 .intention {
   font-family: var(--font-text);
   font-size: 16px; /* Pixel Operator is drawn for 16px: crisp at that size */
-  color: var(--ink-soft); /* same as the time to its left */
+  color: var(--typed-ink);
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -65,7 +65,7 @@
   font-family: var(--font-text);
   margin: 6px 0 0;
   font-size: 16px;
-  color: var(--ink-soft);
+  color: var(--typed-ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
