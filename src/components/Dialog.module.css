@@ -42,6 +42,7 @@
 
 .textarea {
   font-family: var(--font-text);
+  font-size: 16px;
   min-height: 84px;
   resize: vertical;
 }
@@ -112,7 +113,7 @@
 .context {
   font-family: var(--font-text);
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
 }

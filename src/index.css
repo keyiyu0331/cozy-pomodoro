@@ -13,6 +13,16 @@
   font-display: swap;
 }
 
+/* The font for typed text: Pixel Operator by Jayvee Enaguas (public domain,
+   CC0 — see CREDITS.md). A pixel font too, but with real lowercase letters,
+   so sentences stay easy to read. Only the regular weight is used. */
+@font-face {
+  font-family: 'Pixel Operator';
+  src: url('/assets/fonts/PixelOperator.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   --bg: #f1e2c0;
   --wood: #c08a52;
@@ -27,8 +37,10 @@
   --accent-ink: #fff8ea;
   /* Pixel font for the interface... */
   --font: 'Raster Forge', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  /* ...and a plain one for things you type and read at length. */
-  --font-text: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* ...and a softer pixel font, with lowercase, for things you type and read
+     at length. Characters it lacks (Chinese, emoji...) fall back to the
+     system font. */
+  --font-text: 'Pixel Operator', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 [data-phase='shortBreak'] {
