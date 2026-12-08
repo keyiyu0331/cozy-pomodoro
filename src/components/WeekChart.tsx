@@ -2,7 +2,7 @@
 // A "dumb" component: it gets the numbers (from lib/stats.ts weekByTag) and
 // the tag list, and draws them with plain boxes — no chart library.
 
-import { formatMinutes, hoursOrMinutes, parseDay, type DayBar } from '../lib/stats';
+import { hoursOrMinutes, parseDay, type DayBar } from '../lib/stats';
 import type { Tag } from '../types';
 import styles from './WeekChart.module.css';
 
@@ -38,6 +38,12 @@ export function WeekChart({ bars, tags, today }: Props) {
     return `${value}${unit === 'h' ? 'h' : 'm'}`;
   };
 
+  // Next to each tag: "2.3 h", or "25 min" for under one hour.
+  const tagTime = (minutes: number) => {
+    const { value, unit } = hoursOrMinutes(minutes);
+    return `${value} ${unit}`;
+  };
+
   return (
     <div>
       <div className={styles.chart} role="img" aria-label="Focus time per day this week, by tag">
@@ -54,7 +60,7 @@ export function WeekChart({ bars, tags, today }: Props) {
                       key={tag.id}
                       className={styles.segment}
                       style={{ flexGrow: minutes, background: tag.color }}
-                      title={`${tag.name}: ${formatMinutes(minutes)} min`}
+                      title={`${tag.name}: ${tagTime(minutes)}`}
                     />
                   );
                 })}
@@ -74,7 +80,7 @@ export function WeekChart({ bars, tags, today }: Props) {
           {weekTotals.map(({ tag, minutes }) => (
             <li key={tag.id}>
               <span className={styles.swatch} style={{ background: tag.color }} />
-              {tag.name} · {formatMinutes(minutes)} min
+              {tag.name} · {tagTime(minutes)}
             </li>
           ))}
         </ul>
