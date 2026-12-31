@@ -1,40 +1,35 @@
 .app {
-  position: relative; /* sits above the scene canvas */
+  position: relative;
   z-index: 1;
   min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  padding: 48px 16px;
+  display: grid;
+  place-items: center;
+  padding: 82px 16px max(110px, 23vh);
+  --edge: clamp(16px, 2.5vw, 36px);
+  --bar-top: max(20px, 3.5vh);
+  --bar-bottom: max(18px, 4.5vh);
+  --outline: #553539;
+  --cream: #fff6de;
+  --bevel: #e8bb8d;
+  --shadow: #42203640;
 }
 
-.settingsToggle {
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  background: var(--paper);
-  border: 4px solid var(--wood-dark);
-  box-shadow: 0 4px 0 var(--wood-dark);
-}
+.app[data-desktop='true'] { --bar-top: max(34px, 4.5vh); }
 
-.settingsToggle:active {
-  transform: translateY(4px);
-  box-shadow: none;
-}
-
-.toggles {
-  display: flex;
-  gap: 12px;
-}
-
-/* Desktop app only: stands in for the missing title bar (see App.tsx). */
 .dragStrip {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0 0 auto;
   height: 28px;
   z-index: 1000;
+}
+
+@media (max-height: 570px) {
+  .app { padding-block: 65px 90px; --bar-top: 12px; --bar-bottom: 12px; }
+}
+
+@media (max-width: 600px) {
+  .app { padding-bottom: 32vh; }
+}
+@media (orientation: portrait) {
+  .app { align-items: start; padding-top: clamp(82px, 13vh, 150px); padding-bottom: 105px; }
 }

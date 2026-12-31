@@ -29,8 +29,10 @@
 .optionOn {
   display: inline-flex;
   align-items: center;
+  flex: 1 0 auto;
+  justify-content: center;
   gap: 4px;
-  padding: 5px 4px;
+  padding: 6px 4px;
   font-size: 10px;
   cursor: pointer;
   background: var(--paper);
@@ -49,7 +51,8 @@
 }
 
 .offSeason:not(.optionOn) {
-  opacity: 0.55;
+  color: var(--ink-soft);
+  border-color: var(--wood-light);
 }
 
 .check {

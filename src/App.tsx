@@ -8,15 +8,11 @@ import styles from './App.module.css';
 import { useAmbientAudio } from './audio/useAmbientAudio';
 import { useClickSounds } from './audio/useClickSounds';
 import { isDesktopApp } from './desktop/desktop';
-import { HistoryView } from './components/HistoryView';
 import { IntentionDialog } from './components/IntentionDialog';
-import { Mixer } from './components/Mixer';
 import { ReflectionDialog } from './components/ReflectionDialog';
 import { ReviewDialog } from './components/ReviewDialog';
-import { SettingsView } from './components/SettingsView';
-import { ThemePicker } from './components/ThemePicker';
+import { Tools } from './components/Tools';
 import { TimerPanel } from './components/TimerPanel';
-import { TodayPanel } from './components/TodayPanel';
 import { useReviewPrompt } from './lib/useReviewPrompt';
 import { Scene } from './scene/Scene';
 import { SEASONS } from './scene/themeConfig';
@@ -33,9 +29,6 @@ import { PHASE_LABELS } from './types';
 export default function App() {
   const timer = useTimerStore();
   const settings = useSettingsStore();
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
-
   const dialog = useUiStore((s) => s.dialog);
 
   useShortcuts();
@@ -100,48 +93,24 @@ export default function App() {
       {/* The desktop app has no title bar, so this invisible strip along the
           top is what you grab to move the window. */}
       {isDesktopApp && <div className={styles.dragStrip} data-tauri-drag-region />}
-      <main className={styles.app} data-phase={timer.phase}>
-      <TimerPanel
-        phaseLabel={phaseLabel}
-        status={timer.status}
-        timeText={timeText}
-        rangeText={rangeText}
-        cycleDone={cycleDone}
-        cycleLength={every}
-        onToggle={toggleTimer}
-        onReset={resetTimer}
-        onSkip={skipTimer}
-      />
+      <main className={styles.app} data-phase={timer.phase} data-desktop={isDesktopApp}>
+        <TimerPanel
+          phaseLabel={phaseLabel}
+          status={timer.status}
+          timeText={timeText}
+          rangeText={rangeText}
+          cycleDone={cycleDone}
+          cycleLength={every}
+          onToggle={toggleTimer}
+          onReset={resetTimer}
+          onSkip={skipTimer}
+        />
 
-      <ThemePicker />
+        <Tools />
 
-      <Mixer />
-
-      <TodayPanel />
-
-      <div className={styles.toggles}>
-        <button
-          className={styles.settingsToggle}
-          onClick={() => setHistoryOpen((open) => !open)}
-          aria-expanded={historyOpen}
-        >
-          {historyOpen ? 'Close history' : 'History'}
-        </button>
-        <button
-          className={styles.settingsToggle}
-          onClick={() => setSettingsOpen((open) => !open)}
-          aria-expanded={settingsOpen}
-        >
-          {settingsOpen ? 'Close settings' : 'Settings'}
-        </button>
-      </div>
-
-      {historyOpen && <HistoryView />}
-      {settingsOpen && <SettingsView />}
-
-      {dialog?.kind === 'intention' && <IntentionDialog />}
-      {dialog?.kind === 'reflection' && <ReflectionDialog sessionId={dialog.sessionId} />}
-      {dialog?.kind === 'review' && <ReviewDialog date={dialog.date} />}
+        {dialog?.kind === 'intention' && <IntentionDialog />}
+        {dialog?.kind === 'reflection' && <ReflectionDialog sessionId={dialog.sessionId} />}
+        {dialog?.kind === 'review' && <ReviewDialog date={dialog.date} />}
       </main>
     </>
   );

@@ -6,6 +6,22 @@ review your day — over a living scene with seasons, weather and ambient sound.
 Everything runs in your browser. No account, no server; your data stays on
 your computer.
 
+## Timer and scenery
+
+Start a session in the centre of the screen. Use Space to start or pause,
+R to reset, and S to skip while the timer has focus. The bottom toolbar
+opens Scene, Sound, Today and History. Press Escape to close a panel.
+The top right has quick mute, fullscreen (where supported), and Settings.
+
+The landscape is drawn in layers by the canvas renderer. The clouds,
+mountain ridges, house, garden and individual clusters of foliage are
+generated in code and cached as transparent sprites. Edit the big tree in
+`src/scene/tree/boughs.ts`, the blue cat in `src/scene/sprites.ts`, the
+Siamese in `src/scene/layers/house/benchCat.ts`, and the boat and water in
+`src/scene/layers/lake.ts`. Narrow windows bring the house, boat and cats
+into the centre crop. Settings → Reduced motion freezes
+the scene, as does the operating system's reduced motion preference.
+
 ## Run it
 
 ```bash
@@ -104,7 +120,7 @@ for the tree wind effects (canopy rustle, wind streaks, loose leaves): change
 the wind, pause, and step one frame at a time. It is a debugging tool and
 saves nothing.
 
-To use hand-drawn tree art, add `public/assets/sprites/tree_oak.png`: three
+To use hand-drawn tree art in the wind lab, add `public/assets/sprites/tree_oak.png`: three
 equal frames side by side (rest, rustle A, rustle B), trunk foot at the bottom
 centre of each frame.
 
