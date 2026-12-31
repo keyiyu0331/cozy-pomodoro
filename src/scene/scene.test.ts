@@ -4,6 +4,7 @@ import { GROUND_Y, HOUSE_DOOR_X, mix, rand, SCENE_W } from './draw';
 import { drawScene } from './drawScene';
 import { houseFrame, houseFraming, L, R } from './layers/house/layout';
 import { chickenPose, drawChickens, flock } from './layers/chickens';
+import { catPlacement, catPose } from './layers/critters';
 import { drawBoughs } from './tree/boughs';
 import { coverLayout } from './scale';
 import { getSceneTheme, SEASON_ORDER, SEASONS, TIME_ORDER, WEATHER_ORDER, WEATHERS } from './themeConfig';
@@ -110,6 +111,7 @@ describe('sprites', () => {
     const all = [
       ...sprites.CAT_WALK,
       sprites.CAT_SIT,
+      sprites.CAT_BLINK,
       ...flock.flatMap(({ art }) => [art.stand, art.blink, ...art.walk, art.lean, art.peck]),
       ...sprites.BIRD_FLAP,
     ];
@@ -178,15 +180,39 @@ describe('bench cat', () => {
       expect(new Set(sprite.map((row) => row.length)).size).toBe(1);
     }
     expect(benchCatSprite(3, false)).toBe(benchCatSprite(30, false));
-    // Over one full routine the cat sits, loafs and curls up.
+    // Include both tail positions, blinks and the two breathing frames.
     const poses = new Set<unknown>();
-    for (let t = 1.5; t < BENCH_CAT_ROUTINE_SECONDS; t += 10) poses.add(benchCatSprite(t, true));
-    expect(poses.size).toBeGreaterThanOrEqual(3);
+    for (let tick = 0; tick < BENCH_CAT_ROUTINE_SECONDS * 10; tick++) {
+      poses.add(benchCatSprite(tick / 10, true));
+    }
+    expect(poses).toEqual(new Set(BENCH_CAT_SPRITES));
   });
 });
 
 describe('lakeside sprites', () => {
   const state = { season: 'spring', weather: 'windy', timeOfDay: 'morning' } as const;
+
+  it('plays four walking frames, sits at either end, and mirrors the return trip', () => {
+    const frames = Array.from({ length: 4 }, (_, i) => catPose(i / 6, true).sprite);
+    expect(new Set(frames).size).toBe(4);
+    expect(catPose(10, true)).toMatchObject({ position: 1, sprite: sprites.CAT_SIT });
+    expect(catPose(11, true).sprite).toBe(sprites.CAT_BLINK);
+    expect(catPose(14, true).returning).toBe(true);
+    expect(catPose(23, true)).toMatchObject({ position: 0, sprite: sprites.CAT_SIT });
+    expect(catPose(24, true).sprite).toBe(sprites.CAT_BLINK);
+    expect(catPose(1, false)).toEqual(catPose(14, false));
+  });
+
+  it.each([[1280, 720], [1366, 768], [1178, 932], [390, 844]])(
+    'keeps the walking cat in frame at %i × %i',
+    (width, height) => {
+      const columns = width / coverLayout(width, height).scale;
+      const frame = houseFraming(columns);
+      const halfWidth = sprites.CAT_WALK[0][0].length / 2;
+      expect(catPlacement(0, frame).cx - halfWidth).toBeGreaterThanOrEqual((SCENE_W - columns) / 2);
+      expect(catPlacement(1, frame).cx + halfWidth).toBeLessThanOrEqual((SCENE_W + columns) / 2);
+    },
+  );
 
   it('walks, dips twice at a standstill and turns back, with distinct timing for each chicken', () => {
     for (const bird of flock) {

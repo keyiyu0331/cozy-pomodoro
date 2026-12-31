@@ -4,10 +4,12 @@
 //
 // As everywhere in the scene, positions are worked out from the time alone.
 
-import type { Ctx, Layer } from '../draw';
+import { rect, type Ctx, type Layer } from '../draw';
+import type { SceneState } from '../themeConfig';
 import {
   BIRD_FLAP,
   BIRD_PALETTE,
+  CAT_BLINK,
   CAT_PALETTE,
   CAT_SIT,
   CAT_WALK,
@@ -15,34 +17,38 @@ import {
 } from '../sprites';
 
 // The cat's routine, repeated: walk right, sit, walk left, sit.
-const CAT_LEFT = 214;
-const CAT_RIGHT = 292;
-const CAT_FEET_Y = 157;
 const WALK_SECONDS = 9;
 const SIT_SECONDS = 4;
 
-function drawCat(ctx: Ctx, t: number, animated: boolean): void {
-  const sitY = CAT_FEET_Y - CAT_SIT.length;
-  const walkY = CAT_FEET_Y - CAT_WALK[0].length;
-  if (!animated) {
-    drawSprite(ctx, CAT_SIT, CAT_LEFT, sitY, CAT_PALETTE); // reduced motion: just sits
-    return;
-  }
-  const time = t % ((WALK_SECONDS + SIT_SECONDS) * 2);
-  const frame = CAT_WALK[Math.floor(t * 6) % 2];
-  const distance = CAT_RIGHT - CAT_LEFT;
-
-  if (time < WALK_SECONDS) {
-    drawSprite(ctx, frame, CAT_LEFT + (time / WALK_SECONDS) * distance, walkY, CAT_PALETTE);
-  } else if (time < WALK_SECONDS + SIT_SECONDS) {
-    drawSprite(ctx, CAT_SIT, CAT_RIGHT, sitY, CAT_PALETTE);
-  } else if (time < WALK_SECONDS * 2 + SIT_SECONDS) {
-    const walked = (time - WALK_SECONDS - SIT_SECONDS) / WALK_SECONDS;
-    drawSprite(ctx, frame, CAT_RIGHT - walked * distance, walkY, CAT_PALETTE, true);
-  } else {
-    drawSprite(ctx, CAT_SIT, CAT_LEFT, sitY, CAT_PALETTE, true);
-  }
+export function catPose(t: number, animated: boolean) {
+  const half = WALK_SECONDS + SIT_SECONDS;
+  const time = animated ? t % (2 * half) : 0;
+  const returning = time >= half;
+  const elapsed = time % half;
+  const progress = Math.min(1, elapsed / WALK_SECONDS);
+  const walking = animated && progress < 1;
+  const blink = elapsed >= WALK_SECONDS + 2 && elapsed < WALK_SECONDS + 2.2;
+  let sprite = blink ? CAT_BLINK : CAT_SIT;
+  if (walking) sprite = CAT_WALK[Math.floor(elapsed * 6) % CAT_WALK.length];
+  return { position: returning ? 1 - progress : progress, sprite, returning };
 }
+
+// Anchor the paws under the body as the long-tailed walk folds into a sit.
+// Turn a little sooner when the window crops the right edge of the meadow.
+export function catPlacement(position: number, state: Pick<SceneState, 'compact' | 'inset'>) {
+  if (state.compact) return { cx: 161 + Math.round(position * 24), y: 145 };
+  const distance = state.inset === 'narrow' ? 22 : 42;
+  return { cx: 220 + Math.round(position * distance), y: 152 };
+}
+
+const drawCat: Layer = (ctx, { animated, state }, t) => {
+  const { position, sprite, returning } = catPose(t, animated);
+  const { cx, y } = catPlacement(position, state);
+  const width = sprite[0].length;
+  const x = cx - Math.floor(width / 2);
+  rect(ctx, cx - 7, y, 15, 1, '#3b293f66');
+  drawSprite(ctx, sprite, x, y - sprite.length, CAT_PALETTE, returning);
+};
 
 function drawBirds(ctx: Ctx, t: number): void {
   // The flock takes ~9 s to cross, then stays off-screen for the rest of 40 s.
@@ -54,10 +60,11 @@ function drawBirds(ctx: Ctx, t: number): void {
   }
 }
 
-export const drawCritters: Layer = (ctx, { weather, sky, animated }, t) => {
+export const drawCritters: Layer = (ctx, theme, t) => {
+  const { weather, sky, animated } = theme;
   if (!weather.critters) return;
   const night = sky.starAmount === 1;
 
-  drawCat(ctx, t, animated);
+  drawCat(ctx, theme, t);
   if (!night && animated) drawBirds(ctx, t);
 };

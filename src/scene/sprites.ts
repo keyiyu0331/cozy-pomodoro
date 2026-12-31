@@ -27,41 +27,80 @@ export function drawSprite(
   });
 }
 
-// ---------- cat (k = fur, e = eye) ----------
+// A blue shorthair. Silver along the back and cheeks, slate in the
+// shade, copper irises, and a raised tail with a gently hooked tip.
+export const CAT_PALETTE: Palette = {
+  k: '#30283c', d: '#454461', s: '#616783', f: '#8494b5',
+  h: '#adbcd2', l: '#d0d8e2', p: '#ed9a98', a: '#ffcb55', e: '#242137',
+};
+const back = [
+  '.............k.....k.',
+  '.............kfk.kfk.',
+  '.............kfpkpfk.',
+  '........kkkkkkhfffhk.',
+  '.......khhhhfsfffffsk',
+  '......khffffffaefeafk',
+  '......sffhfffshhphhsk',
+  '.....kkffffffsfhllhk.',
+  '......ksffssssfshkk..',
+];
 
-export const CAT_PALETTE: Palette = { k: '#e08a3c', e: '#2b2118' };
-
-export const CAT_WALK: Sprite[] = [
+// Near and far paws alternate. The tail follows the stride with a delay.
+const gait = [
   [
-    'k........k.k',
-    'k........kkk',
-    '.k.......kek',
-    '.kkkkkkkkkkk',
-    '..kkkkkkkkk.',
-    '..kkkkkkkk..',
-    '..k.k..k.k..',
+    '.kk...', 'khfk..', 'kfk...', '.kfk..', '.ksk..', '..kffk', '...kks',
+    '......kffkkkkkdfk....',
+    '.....kfkdk...kskfk...',
+    '....kfk.kdk.kdk.kfk..',
+    '....khk.kdk.kdk.khhk.',
   ],
   [
-    '.........k.k',
-    'kk.......kkk',
-    '..k......kek',
-    '.kkkkkkkkkkk',
-    '..kkkkkkkkk.',
-    '..kkkkkkkk..',
-    '...kk..kk...',
+    '......', '.kk...', 'khfk..', 'kfk...', '.ksk..', '..kffk', '...kks',
+    '......ksfkkkkkdfk....',
+    '......kdfk..kdkfk....',
+    '......kdkhk.kk.kfk...',
+    '......kdk......khk...',
+  ],
+  [
+    '......', '......', '......', 'kkk...', 'khfk..', '.ksffk', '..kkds',
+    '......kdfkkkkkfdk....',
+    '.....kdkfk...kfkdk...',
+    '....kdk.kfk.kfk.kdk..',
+    '....kdk.khk.khk.kddk.',
+  ],
+  [
+    '......', '......', '.kk...', 'khfk..', '.kfk..', '..ksfk', '...kks',
+    '......ksfkkkkkdfk....',
+    '......kffk...kdfk....',
+    '......kfkkk.khkdk....',
+    '......khk.....kdk....',
   ],
 ];
+export const CAT_WALK: Sprite[] = gait.map(frame => [
+  ...back.map((row, y) => y < 7 ? frame[y] + row.slice(6) : row),
+  ...frame.slice(-4),
+]);
 
 export const CAT_SIT: Sprite = [
-  '......k.k.',
-  '......kkk.',
-  '......kek.',
-  '.....kkkk.',
-  '....kkkkk.',
-  'k...kkkkk.',
-  '.k..kkkkk.',
-  '..kkkkkkk.',
+  '.....k.....k..',
+  '.....kfk.kfk..',
+  '.....kfpkpfk..',
+  '.....khhhhfk..',
+  '....khffffffk.',
+  '....kfaeseafk.',
+  '....kshhphhsk.',
+  '.....kshlhsk..',
+  '....khfhllfk..',
+  '....kfffhhfsk.',
+  '...khffffsfsk.',
+  'k..kffssfksk..',
+  'khkkffksfksk..',
+  '.kfkssksfksk..',
+  '.ksffskhhkhhk.',
+  '..kkkkkkkkkk..',
 ];
+
+export const CAT_BLINK = CAT_SIT.map(row => row.replace('aesea', 'kkfkk'));
 
 // ---------- bird in flight (b = body), two wing positions ----------
 
