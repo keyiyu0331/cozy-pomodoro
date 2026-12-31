@@ -15,6 +15,7 @@ import { Tools } from './components/Tools';
 import { TimerPanel } from './components/TimerPanel';
 import { useReviewPrompt } from './lib/useReviewPrompt';
 import { Scene } from './scene/Scene';
+import { useReducedMotion } from './scene/sceneHooks';
 import { SEASONS } from './scene/themeConfig';
 import { useHistoryStore } from './state/historyStore';
 import { useSettingsStore } from './state/settingsStore';
@@ -30,6 +31,7 @@ export default function App() {
   const timer = useTimerStore();
   const settings = useSettingsStore();
   const dialog = useUiStore((s) => s.dialog);
+  const reducedMotion = useReducedMotion();
 
   useShortcuts();
   useAmbientAudio();
@@ -95,12 +97,14 @@ export default function App() {
       {isDesktopApp && <div className={styles.dragStrip} data-tauri-drag-region />}
       <main className={styles.app} data-phase={timer.phase} data-desktop={isDesktopApp}>
         <TimerPanel
+          season={season}
           phaseLabel={phaseLabel}
           status={timer.status}
           timeText={timeText}
           rangeText={rangeText}
           cycleDone={cycleDone}
           cycleLength={every}
+          holdCompletion={!reducedMotion && dialog?.kind === 'reflection'}
           onToggle={toggleTimer}
           onReset={resetTimer}
           onSkip={skipTimer}

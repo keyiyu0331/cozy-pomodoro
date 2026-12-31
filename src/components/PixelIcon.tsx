@@ -18,15 +18,6 @@ const icons = {
     <path fill="#763c41" d="M14.5 20h3v1.5h-1V23h-1v-1.5h-1z"/>
     <path fill="#e88c88" d="M15 20h2v1h-2z"/>
   </g>,
-  tomato: <>
-    <path fill="#592e33" d="M7 0h3v2h3v2h1v1h1v2h1v5h-1v2h-2v1h-2v1H5v-1H3v-1H1v-2H0V7h1V5h1V4h2V2h3z"/>
-    <path fill="#cf4444" d="M3 5h10v1h1v1h1v5h-2v2h-3v1H6v-1H3v-1H2v-2H1V7h1V6h1z"/>
-    <path fill="#ff7356" d="M3 5h9v1h1v5h-2v2H5v-1H2v-2H1V8h1V6h1z"/>
-    <path fill="#43613c" d="M7 1h2v2h4v2h-3v1H9v1H7V6H6V5H3V3h4z"/>
-    <path fill="#96c956" d="M8 1h1v3h3v1H8v1H7V5H5V4H4V3h3v1h1z"/>
-    <path fill="#fff5cf" d="M3 7h2v1H4v1H3z"/>
-    <path fill="#422434" d="M5 9h1v2H5zm6 0h1v2h-1zm-4 2h3v1H7z"/>
-  </>,
   scene: <>
     <path fill="#674035" d="M1 2h14v1h1v10h-1v1H1v-1H0V3h1z"/>
     <path fill="#f8be71" d="M1 3h14v10H1z"/><path fill="#84d4e9" d="M2 4h12v8H2z"/>

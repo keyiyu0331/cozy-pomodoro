@@ -3,17 +3,21 @@
 // clicks back through the on... callbacks. It knows nothing about stores.
 
 import type { TimerStatus } from '../timer/timerEngine';
+import type { Season } from '../types';
 import { ClockDigits } from './ClockDigits';
 import { PixelIcon } from './PixelIcon';
+import { SeasonMarker } from './SeasonMarker';
 import styles from './TimerPanel.module.css';
 
 interface Props {
+  season: Season;
   phaseLabel: string;
   status: TimerStatus;
   timeText: string; // already formatted, e.g. "24:59"
   rangeText: string; // clock times from → to, e.g. "11:45 AM → 12:10 PM"
   cycleDone: number; // focus sessions finished in this cycle
   cycleLength: number; // sessions per cycle (long break after the last)
+  holdCompletion?: boolean; // wait for the reflection dialog to uncover the timer
   onToggle: () => void;
   onReset: () => void;
   onSkip: () => void;
@@ -45,10 +49,13 @@ export function TimerPanel(props: Props) {
         aria-label={`${props.cycleDone} of ${props.cycleLength} focus sessions until a long break`}
         title={`${props.cycleDone} / ${props.cycleLength} focus sessions until a long break`}
       >
-        {dots.map((filled, i) => (
-          <span key={i} className={filled ? styles.done : styles.empty}>
-            <PixelIcon name="tomato" size={22} />
-          </span>
+        {dots.map((done, i) => (
+          <SeasonMarker
+            key={i}
+            season={props.season}
+            done={done}
+            waiting={props.holdCompletion && i === props.cycleDone - 1}
+          />
         ))}
       </div>
       <div className={styles.controls}>

@@ -47,13 +47,18 @@
   gap: clamp(3px, 1vw, 10px);
   margin: 13px 0 18px;
 }
-.dots span { min-width: 0; }
-.dots svg { display: block; max-width: 100%; }
-.empty svg path { fill: #f0d6ae; }
-.empty svg path:first-child { fill: #ba8863; }
-.empty svg path:nth-child(3) { fill: #ffe9c8; }
-.empty svg path:nth-child(4) { fill: #ba8863; }
-.empty svg path:last-child { display: none; }
+.dots svg { display: block; min-width: 0; }
+.markerPop {
+  transform-origin: center;
+  animation: markerPop 300ms ease-in-out;
+}
+.markerPop path {
+  transition: fill 180ms ease-out 120ms;
+}
+@keyframes markerPop {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.16); }
+}
 .controls {
   display: grid;
   grid-template-columns: 50px 1fr 50px;
