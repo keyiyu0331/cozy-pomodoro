@@ -5,6 +5,7 @@ import { HistoryView } from './HistoryView';
 import { Mixer } from './Mixer';
 import { PixelIcon } from './PixelIcon';
 import { SettingsView } from './SettingsView';
+import { SpaceTitle } from './SpaceTitle';
 import { ThemePicker } from './ThemePicker';
 import { TodayPanel } from './TodayPanel';
 import styles from './Tools.module.css';
@@ -60,7 +61,7 @@ export function Tools() {
   return (
     <>
       <header className={styles.header}>
-        <h1><PixelIcon name="tomato" size={40} />Cozy Pomodoro</h1>
+        <h1><SpaceTitle /></h1>
         <div className={styles.utilities}>
           <button data-tool="mute" title={volume} aria-label={volume} onClick={() => useSettingsStore.getState().update({ muted: !muted })}>
             <PixelIcon name={muted ? 'muted' : 'speaker'} />

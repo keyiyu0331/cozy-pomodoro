@@ -6,9 +6,11 @@ import { CLICK_SOUNDS, CLICK_SOUND_OFF, playClick } from '../audio/clickSound';
 import { isDesktopApp } from '../desktop/desktop';
 import { POP_UP_OPTIONS } from '../desktop/popUp';
 import { requestNotificationPermission } from '../lib/notifications';
+import { SPACE_PRESETS } from '../lib/spaceTitle';
 import { useSettingsStore } from '../state/settingsStore';
 import { DataSection } from './DataSection';
 import { NumberField } from './NumberField';
+import { SpacePreview } from './SpaceTitle';
 import { TagEditor } from './TagEditor';
 import styles from './SettingsView.module.css';
 
@@ -18,6 +20,36 @@ export function SettingsView() {
 
   return (
     <section className={styles.panel} aria-label="Settings">
+      <h2 className={styles.heading}>Personalization</h2>
+      <SpacePreview />
+      <div className={styles.names}>
+        <label>
+          Your name
+          <input type="text" className={styles.select} value={s.displayName}
+            placeholder="Enter your name" maxLength={32} autoComplete="nickname"
+            onChange={e => s.update({ displayName: e.target.value })} />
+        </label>
+        <label>
+          Space name
+          <select className={styles.select} value={s.spacePreset}
+            onChange={e => s.update({ spacePreset: e.target.value })}>
+            {SPACE_PRESETS.map(name => <option key={name}>{name}</option>)}
+            <option>Custom</option>
+          </select>
+        </label>
+        {s.spacePreset === 'Custom' && (
+          <label className={styles.customName}>
+            Custom space name
+            <input type="text" className={styles.select} value={s.customSpaceName}
+              placeholder={SPACE_PRESETS[0]} maxLength={40}
+              onChange={e => s.update({ customSpaceName: e.target.value })} />
+          </label>
+        )}
+      </div>
+      {(typeof s.displayName !== 'string' || !s.displayName.trim()) && (
+        <p className={styles.nameHint}>Add your name to show your space in the title.</p>
+      )}
+
       <h2 className={styles.heading}>Durations (minutes)</h2>
       <NumberField label="Focus" value={s.focusMin} min={0.1} max={180}
         onChange={(focusMin) => s.update({ focusMin })} />

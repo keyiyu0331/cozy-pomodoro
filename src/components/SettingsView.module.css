@@ -32,6 +32,27 @@
   border-radius: 0;
 }
 
+.names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.names label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.names .select {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+}
+
+.customName { grid-column: 1 / -1; }
+.nameHint { margin: 8px 0 0; color: var(--ink-soft); }
+
 .number {
   width: 84px;
   text-align: right;

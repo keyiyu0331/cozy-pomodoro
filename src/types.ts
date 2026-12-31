@@ -7,6 +7,9 @@ export type Weather = 'clear' | 'rain' | 'storm' | 'snow' | 'windy' | 'fog';
 export type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
 
 export interface Settings {
+  displayName: string;
+  spacePreset: string;
+  customSpaceName: string;
   focusMin: number;
   shortBreakMin: number;
   longBreakMin: number;

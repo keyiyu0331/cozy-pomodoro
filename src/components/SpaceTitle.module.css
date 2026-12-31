@@ -1,0 +1,70 @@
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font: 400 clamp(16px, 1.6vw, 25px)/1.35 var(--font);
+  color: #fff8dc;
+  -webkit-text-stroke: 4px #522f39;
+  paint-order: stroke fill;
+  text-shadow: 0 4px #522f39, 2px 4px #522f39, -2px 4px #522f39;
+}
+
+.title svg { flex: none; }
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@media (max-width: 570px) {
+  .title {
+    font-size: 14px;
+    gap: 7px;
+    -webkit-text-stroke-width: 3px;
+    text-shadow: 0 3px #522f39, 1px 3px #522f39, -1px 3px #522f39;
+  }
+  .title svg { width: 32px; height: 32px; }
+}
+
+/* Leave room around the last line for the outline and pixel shadow. */
+h1 .text {
+  line-height: 1.5;
+  padding-inline: 3px;
+  margin-inline: -3px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  min-height: 84px;
+  padding: 14px;
+  margin: 0 0 14px;
+  border: 2px solid var(--wood-dark);
+  border-radius: 8px;
+  background: #78bcef;
+}
+
+.preview canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.preview .title {
+  position: relative;
+  gap: 9px;
+  font-size: 16px;
+  text-align: center;
+  -webkit-text-stroke-width: 3px;
+  text-shadow: 0 3px #522f39, 1px 3px #522f39, -1px 3px #522f39;
+}
+.preview svg { width: 32px; height: 32px; }

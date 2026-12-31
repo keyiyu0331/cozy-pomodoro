@@ -3,9 +3,13 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { SPACE_PRESETS } from '../lib/spaceTitle';
 import type { Settings } from '../types';
 
 export const DEFAULT_SETTINGS: Settings = {
+  displayName: '',
+  spacePreset: SPACE_PRESETS[0],
+  customSpaceName: '',
   focusMin: 25,
   shortBreakMin: 5,
   longBreakMin: 15,
@@ -34,7 +38,7 @@ interface SettingsStore extends Settings {
 }
 
 export const useSettingsStore = create<SettingsStore>()(
-  persist(
+  persist<SettingsStore, [], [], Settings>(
     (set) => ({
       ...DEFAULT_SETTINGS,
       update: (changes) => set(changes),
@@ -42,7 +46,9 @@ export const useSettingsStore = create<SettingsStore>()(
     }),
     {
       name: 'cozy-pomodoro-settings', // the localStorage key
-      version: 1, // schemaVersion: bump + add a `migrate` function when Settings changes shape
+      version: 2,
+      // v1 saves predate the space title. Preserve the existing timer and scene.
+      migrate: (saved) => ({ ...DEFAULT_SETTINGS, ...(saved as Partial<Settings>) }),
     },
   ),
 );

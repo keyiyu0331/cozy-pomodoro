@@ -13,6 +13,11 @@ R to reset, and S to skip while the timer has focus. The bottom toolbar
 opens Scene, Sound, Today and History. Press Escape to close a panel.
 The top right has quick mute, fullscreen (where supported), and Settings.
 
+In Settings → Personalization, enter your name and choose a space name.
+Cozy Corner is selected by default. Choose Custom to write your own.
+The title updates immediately and saves locally. Clear your name to
+restore Cozy Pomodoro.
+
 The landscape is drawn in layers by the canvas renderer. The clouds,
 mountain ridges, house, garden and individual clusters of foliage are
 generated in code and cached as transparent sprites. Edit the big tree in
