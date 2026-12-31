@@ -1,36 +1,36 @@
-// Middle layer: the evergreen pines in the distance. (The big leafy trees,
-// which rustle in the wind, are drawn by layers/windTrees.ts.)
+// The far bank. A tiny hamlet tucked between evergreens.
+import { mix, rand, rect, SCENE_W, spriteCache, type Layer } from '../draw';
+import { drawSprite } from '../sprites';
+import { SHORE } from './hills';
 
-import { GROUND_Y, rect, type Ctx, type Layer } from '../draw';
-import type { SeasonLook } from '../themeConfig';
-
-const SNOW = '#ffffff';
-
-/** Where the pines stand. `size` is a scale factor (1 = small). */
-const PINES = [
-  { x: 150, size: 2 },
-  { x: 192, size: 1 },
-  { x: 300, size: 3 },
+const bank = spriteCache(SCENE_W, 26);
+const cottage = [
+  '..rrrrr..',
+  '.rppprrr.',
+  'rrrrrrrrr',
+  '.hhwbhhb.',
+  '.hwwbhhb.',
+  '.bbbbbbb.',
 ];
-
-function drawPine(ctx: Ctx, x: number, baseY: number, size: number, look: SeasonLook): void {
-  const trunkH = 3 * size;
-  rect(ctx, x - 1, baseY - trunkH, 2, trunkH, look.trunk);
-
-  // Three stacked triangles, the widest at the bottom.
-  const tierH = 4 * size;
-  for (let tier = 0; tier < 3; tier++) {
-    const maxHalf = (2 + tier * 1.5) * size;
-    const tierTop = baseY - trunkH - Math.round(tierH * (3 - tier) * 0.72);
-    for (let row = 0; row < tierH; row++) {
-      const half = 1 + Math.round((row / tierH) * maxHalf);
-      rect(ctx, x - half, tierTop + row, half * 2, 1, look.pine);
-      if (look.snow && row === 0) rect(ctx, x - half, tierTop, half * 2, 1, SNOW);
+export const drawTrees: Layer = (ctx, { season, sky, state }) => {
+  bank(ctx, state.season + sky.windowsLit, 0, SHORE - 26, (c) => {
+    const pine = mix(season.pine, season.hillNear, 0.44);
+    const light = mix(season.pine, season.snow ? '#ffffff' : season.ground, 0.52);
+    for (let i = 0; i < 255; i++) {
+      const x = Math.floor(rand(i + 78) * SCENE_W);
+      const h = 1 + Math.round((4 + 7 * (1 + Math.cos(x * 0.042 + 1.7))) * rand(i + 12));
+      for (let j = 0; j < h; j++) {
+        const r = Math.floor(j / 5);
+        rect(c, x - r, 26 - h + j, 2 * r + 1, 1, pine);
+        if ((i + j) % 3) rect(c, x - r, 26 - h + j, 1, 1, light);
+      }
     }
-    if (look.snow) rect(ctx, x - maxHalf, tierTop + tierH - 1, size, 1, SNOW);
-  }
-}
-
-export const drawTrees: Layer = (ctx, { season }) => {
-  for (const pine of PINES) drawPine(ctx, pine.x, GROUND_Y + 2, pine.size, season);
+    for (const [x,y] of [[129,19],[139,18],[212,18],[222,16],[233,19],[250,14],[260,16]]) {
+      drawSprite(c, cottage, x, y, {
+        r: season.snow ? '#ebf7ff' : '#b96856', p: season.snow ? '#fff' : '#ffac78',
+        h: '#fff2d9', w: sky.windowsLit ? '#ffdd74' : '#74677a', b: '#515c73',
+      });
+    }
+    rect(c, 0, 25, SCENE_W, 1, '#d7eff2');
+  });
 };

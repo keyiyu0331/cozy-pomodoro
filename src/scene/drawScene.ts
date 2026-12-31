@@ -7,6 +7,7 @@ import { drawHouse, drawHouseGarden, drawLights } from './layers/house';
 import { drawCritters } from './layers/critters';
 import { drawGround } from './layers/ground';
 import { drawHills } from './layers/hills';
+import { drawLake } from './layers/lake';
 import { drawOverlay } from './layers/overlay';
 import { drawProps } from './layers/props';
 import { drawSky } from './layers/sky';
@@ -20,7 +21,8 @@ import type { Wind } from './wind';
 const LAYERS: Layer[] = [
   drawSky,
   drawHills,
-  drawTrees, // pines
+  drawTrees,
+  drawLake,
   drawHouse,
   drawGround,
   drawWindTreesLayer, // leafy trees, wind streaks, loose leaves
@@ -34,5 +36,5 @@ const LAYERS: Layer[] = [
 
 export function drawScene(ctx: Ctx, state: SceneState, t: number, animated = true, wind?: Wind): void {
   const theme = getSceneTheme(state, animated, wind);
-  for (const layer of LAYERS) layer(ctx, theme, t);
+  for (const layer of LAYERS) layer(ctx, theme, animated ? t : 0);
 }

@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Ctx } from './draw';
 import { mix, rand } from './draw';
 import { drawScene } from './drawScene';
+import { drawBoughs } from './tree/boughs';
 import { coverLayout } from './scale';
-import { SEASON_ORDER, SEASONS, TIME_ORDER, WEATHER_ORDER, WEATHERS } from './themeConfig';
+import { getSceneTheme, SEASON_ORDER, SEASONS, TIME_ORDER, WEATHER_ORDER, WEATHERS } from './themeConfig';
 import * as sprites from './sprites';
 import { PARTICLES } from './weather';
 import { flashStrength, strikeTime, STRIKE_PERIOD } from './weather/lightning';
@@ -180,5 +181,24 @@ describe('bench cat', () => {
     const poses = new Set<unknown>();
     for (let t = 1.5; t < BENCH_CAT_ROUTINE_SECONDS; t += 10) poses.add(benchCatSprite(t, true));
     expect(poses.size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('lakeside sprites', () => {
+  const state = { season: 'spring', weather: 'windy', timeOfDay: 'morning' } as const;
+
+  it('keeps the trunk anchored while the leaf clusters move, and freezes both with reduced motion', () => {
+    function offsets(t: number, animate: boolean) {
+      const { ctx } = fakeContext();
+      const positions: number[][] = [];
+      drawBoughs({ ...ctx, drawImage: (_sprite: unknown, x: number, y: number) => positions.push([x, y]) } as Ctx,
+        getSceneTheme(state, animate), t);
+      return positions;
+    }
+    const a = offsets(0, true);
+    const b = offsets(1, true);
+    expect(a[0]).toEqual(b[0]);
+    expect(a.slice(1)).not.toEqual(b.slice(1));
+    expect(offsets(0, false)).toEqual(offsets(1, false));
   });
 });

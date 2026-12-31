@@ -6,10 +6,10 @@ import type { SceneTheme } from './themeConfig';
 export const SCENE_W = 320;
 export const SCENE_H = 180;
 /** y where the sky/hills stop and the ground starts. */
-export const GROUND_Y = 128;
+export const GROUND_Y = 136;
 
 /** Left edge of the house's ground-floor walls. */
-export const HOUSE_X = 34;
+export const HOUSE_X = 28;
 /** Centre of the house's front door (the path in ground.ts starts here). */
 export const HOUSE_DOOR_X = HOUSE_X + 30;
 
@@ -51,4 +51,21 @@ export function mix(a: string, b: string, amount: number): string {
   const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   const blend = (i: number) => Math.round(channel(a, i) + (channel(b, i) - channel(a, i)) * amount);
   return `rgb(${blend(0)}, ${blend(1)}, ${blend(2)})`;
+}
+
+/** Rasterize a piece of pixel art once, then blit it at integer positions.
+ * Keys are finite combinations of palette + sprite variant, never time. */
+export function spriteCache(width: number, height: number) {
+  const sprites = new Map<string, HTMLCanvasElement>();
+  return (ctx: Ctx, key: string, x: number, y: number, paint: (buffer: Ctx) => void) => {
+    let canvas = sprites.get(key);
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      paint(canvas.getContext('2d')!);
+      sprites.set(key, canvas);
+    }
+    ctx.drawImage(canvas, Math.round(x), Math.round(y));
+  };
 }
