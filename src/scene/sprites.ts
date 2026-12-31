@@ -27,80 +27,69 @@ export function drawSprite(
   });
 }
 
-// A blue shorthair. Silver along the back and cheeks, slate in the
-// shade, copper irises, and a raised tail with a gently hooked tip.
+// The original 17 × 11 tabby walk, in cool greys with yellow eyes.
 export const CAT_PALETTE: Palette = {
-  k: '#30283c', d: '#454461', s: '#616783', f: '#8494b5',
-  h: '#adbcd2', l: '#d0d8e2', p: '#ed9a98', a: '#ffcb55', e: '#242137',
+  k: '#332c3e', f: '#87909f', s: '#5c6375', w: '#cdd3dc', e: '#ffdc49',
 };
 const back = [
-  '.............k.....k.',
-  '.............kfk.kfk.',
-  '.............kfpkpfk.',
-  '........kkkkkkhfffhk.',
-  '.......khhhhfsfffffsk',
-  '......khffffffaefeafk',
-  '......sffhfffshhphhsk',
-  '.....kkffffffsfhllhk.',
-  '......ksffssssfshkk..',
+  '.........k.....k.',
+  '.........kk...kk.',
+  '.........kfkkkfk.',
+  '.....kkkkkfsfsfk.',
+  '....kffsfkfffffkk',
+  '...kffssffkeffefk',
+  '...kfsfffffwwwwwk',
+  '....kfffffwwwwwk.',
+  '....kfsfwwwwffk..',
 ];
 
-// Near and far paws alternate. The tail follows the stride with a delay.
+// Each frame pairs the curling tail with two rows of moving paws.
 const gait = [
   [
-    '.kk...', 'khfk..', 'kfk...', '.kfk..', '.ksk..', '..kffk', '...kks',
-    '......kffkkkkkdfk....',
-    '.....kfkdk...kskfk...',
-    '....kfk.kdk.kdk.kfk..',
-    '....khk.kdk.kdk.khhk.',
+    '.kk..', 'kffk.', 'ksk..', 'kfk..', '.ksk.', '..kfk', '...k.',
+    '....kfkkksk.kskk.',
+    '...kwk..kwk..kwk.',
   ],
   [
-    '......', '.kk...', 'khfk..', 'kfk...', '.ksk..', '..kffk', '...kks',
-    '......ksfkkkkkdfk....',
-    '......kdfk..kdkfk....',
-    '......kdkhk.kk.kfk...',
-    '......kdk......khk...',
+    '.....', '.kk..', 'kffk.', 'ksk..', '.kfk.', '..ksk', '...k.',
+    '.....kfkksk.kfk..',
+    '.....kwkkwk.kwk..',
   ],
   [
-    '......', '......', '......', 'kkk...', 'khfk..', '.ksffk', '..kkds',
-    '......kdfkkkkkfdk....',
-    '.....kdkfk...kfkdk...',
-    '....kdk.kfk.kfk.kdk..',
-    '....kdk.khk.khk.kddk.',
+    '.....', '.....', '.....', 'kk...', 'kfkk.', '.ksfk', '...k.',
+    '.....kskkfk.kfk..',
+    '....kwkkwk.kwk...',
   ],
   [
-    '......', '......', '.kk...', 'khfk..', '.kfk..', '..ksfk', '...kks',
-    '......ksfkkkkkdfk....',
-    '......kffk...kdfk....',
-    '......kfkkk.khkdk....',
-    '......khk.....kdk....',
+    '.....', '.kk..', 'kffk.', 'ksk..', '.kfk.', '..ksk', '...k.',
+    '....kskkkfk.kfk..',
+    '....kwk..kwk.kwk.',
   ],
 ];
 export const CAT_WALK: Sprite[] = gait.map(frame => [
-  ...back.map((row, y) => y < 7 ? frame[y] + row.slice(6) : row),
-  ...frame.slice(-4),
+  ...back.map((row, y) => row.split('').map((cell, x) =>
+    cell === '.' && y < 7 ? frame[y][x] ?? '.' : cell).join('')),
+  ...frame.slice(-2),
 ]);
 
 export const CAT_SIT: Sprite = [
-  '.....k.....k..',
-  '.....kfk.kfk..',
-  '.....kfpkpfk..',
-  '.....khhhhfk..',
-  '....khffffffk.',
-  '....kfaeseafk.',
-  '....kshhphhsk.',
-  '.....kshlhsk..',
-  '....khfhllfk..',
-  '....kfffhhfsk.',
-  '...khffffsfsk.',
-  'k..kffssfksk..',
-  'khkkffksfksk..',
-  '.kfkssksfksk..',
-  '.ksffskhhkhhk.',
-  '..kkkkkkkkkk..',
+  '.....k.....k.',
+  '.....kk...kk.',
+  '.....kfkkkfk.',
+  '.....kfsfsfk.',
+  '....kfffffffk',
+  '....kfefffefk',
+  '....kfwwwwwfk',
+  '.....kwwwwwk.',
+  '.....kffwwfk.',
+  '....ksffwwfk.',
+  '.kk.ksffwwfk.',
+  'kffkkffkfkkk.',
+  '.ksffkwwkwwk.',
+  '..kkkkkkkkkk.',
 ];
 
-export const CAT_BLINK = CAT_SIT.map(row => row.replace('aesea', 'kkfkk'));
+export const CAT_BLINK = CAT_SIT.map(row => row.replace('efffe', 'kkfkk'));
 
 // ---------- bird in flight (b = body), two wing positions ----------
 
