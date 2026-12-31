@@ -3,6 +3,7 @@ import type { Ctx } from './draw';
 import { GROUND_Y, HOUSE_DOOR_X, mix, rand, SCENE_W } from './draw';
 import { drawScene } from './drawScene';
 import { houseFrame, houseFraming, L, R } from './layers/house/layout';
+import { chickenPose, drawChickens, flock } from './layers/chickens';
 import { drawBoughs } from './tree/boughs';
 import { coverLayout } from './scale';
 import { getSceneTheme, SEASON_ORDER, SEASONS, TIME_ORDER, WEATHER_ORDER, WEATHERS } from './themeConfig';
@@ -109,8 +110,7 @@ describe('sprites', () => {
     const all = [
       ...sprites.CAT_WALK,
       sprites.CAT_SIT,
-      sprites.CHICKEN_STAND,
-      sprites.CHICKEN_PECK,
+      ...flock.flatMap(({ art }) => [art.stand, art.blink, ...art.walk, art.lean, art.peck]),
       ...sprites.BIRD_FLAP,
     ];
     for (const sprite of all) {
@@ -187,6 +187,40 @@ describe('bench cat', () => {
 
 describe('lakeside sprites', () => {
   const state = { season: 'spring', weather: 'windy', timeOfDay: 'morning' } as const;
+
+  it('walks, dips twice at a standstill and turns back, with distinct timing for each chicken', () => {
+    for (const bird of flock) {
+      const { art } = bird;
+      const route = Array.from({ length: 12 * 15 }, (_, i) => chickenPose(bird, i / 15, true));
+      expect(new Set(route.map(pose => pose.sprite))).toEqual(new Set([
+        ...art.walk, art.stand, art.lean, art.peck, art.blink,
+      ]));
+      expect(new Set(route.map(pose => pose.faceLeft)).size).toBe(2);
+      const dips = route.filter((pose, i) => pose.sprite === art.peck && route[i - 1]?.sprite === art.lean);
+      expect(dips.length).toBeGreaterThanOrEqual(4);
+      expect(dips[0].x).toBe(dips[1].x);
+      expect(dips[0].faceLeft).toBe(dips[1].faceLeft);
+      expect(chickenPose(bird, 0, false)).toEqual(chickenPose(bird, 9, false));
+    }
+    expect(chickenPose(flock[0], 0, true).sprite).toBe(flock[0].art.walk[0]);
+    expect(chickenPose(flock[1], 0, true).sprite).toBe(flock[1].art.lean);
+  });
+
+  it('keeps chickens indoors after dark and during bad weather', () => {
+    const { ctx, rects } = fakeContext();
+    drawChickens(ctx, getSceneTheme({ ...state, timeOfDay: 'night' }, true), 1);
+    drawChickens(ctx, getSceneTheme({ ...state, weather: 'rain' }, true), 1);
+    expect(rects()).toBe(0);
+    drawChickens(ctx, getSceneTheme(state, false), 1);
+    expect(rects()).toBeGreaterThan(0);
+  });
+
+  it('leaves space between the two chickens even at their closest approach', () => {
+    const routes = flock.map(bird => Array.from({ length: 180 }, (_, i) => chickenPose(bird, i / 15, true)));
+    const rightEdge = Math.max(...routes[0].map(({ x, sprite }) => x + sprite[0].length / 2));
+    const leftEdge = Math.min(...routes[1].map(({ x, sprite }) => x - sprite[0].length / 2));
+    expect(rightEdge).toBeLessThan(leftEdge);
+  });
 
   it('keeps the trunk anchored while the leaf clusters move, and freezes both with reduced motion', () => {
     function offsets(t: number, animate: boolean) {

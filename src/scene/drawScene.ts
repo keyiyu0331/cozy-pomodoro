@@ -5,6 +5,7 @@
 import type { Ctx, Layer } from './draw';
 import { drawFireflies, drawHouse, drawHouseGarden, drawLights } from './layers/house';
 import { houseFrame } from './layers/house/layout';
+import { drawChickens } from './layers/chickens';
 import { drawCritters } from './layers/critters';
 import { drawBorders, drawGround } from './layers/ground';
 import { drawHills } from './layers/hills';
@@ -41,8 +42,8 @@ const LAYERS: Layer[] = [
   byTheShore(drawHouse),
   drawWindTreesLayer, // leafy trees, wind streaks, loose leaves
   drawProps, // fence
-  byTheShore(drawHouseGarden),
-  drawCritters, // cat, chickens, birds
+  byTheShore(drawHouseGarden, drawChickens),
+  drawCritters, // cat, birds
   drawBorders,
   drawWeather, // rain, snow, leaves, fog...
   drawOverlay,

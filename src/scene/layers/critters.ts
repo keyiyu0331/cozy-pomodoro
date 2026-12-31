@@ -1,19 +1,16 @@
-// Idle life: a cat that wanders and sits, two chickens that peck, and birds
+// Idle life: a cat that wanders and sits, and birds
 // that sometimes cross the sky. They stay in during bad weather (the
 // `critters` flag in themeConfig), and the chickens and birds sleep at night.
 //
 // As everywhere in the scene, positions are worked out from the time alone.
 
-import { rect, type Ctx, type Layer } from '../draw';
+import type { Ctx, Layer } from '../draw';
 import {
   BIRD_FLAP,
   BIRD_PALETTE,
   CAT_PALETTE,
   CAT_SIT,
   CAT_WALK,
-  CHICKEN_PALETTE,
-  CHICKEN_PECK,
-  CHICKEN_STAND,
   drawSprite,
 } from '../sprites';
 
@@ -47,20 +44,6 @@ function drawCat(ctx: Ctx, t: number, animated: boolean): void {
   }
 }
 
-function drawChickens(ctx: Ctx, t: number): void {
-  const spots = [
-    { x: 9, y: 148 },
-    { x: 25, y: 153 },
-  ];
-  spots.forEach((spot, i) => {
-    const shuffle = Math.round(Math.sin(t * 0.3 + i * 2) * 3); // drifts a few pixels
-    const pecking = Math.sin(t * 1.3 + i * 2.5) > 0.4 && Math.floor(t * 4) % 2 === 0;
-    const sprite = pecking ? CHICKEN_PECK : CHICKEN_STAND;
-    drawSprite(ctx, sprite, spot.x + shuffle, spot.y - sprite.length, CHICKEN_PALETTE, i === 1);
-    rect(ctx, spot.x + shuffle + 1, spot.y, 5, 1, 'rgba(0, 0, 0, 0.12)'); // little shadow
-  });
-}
-
 function drawBirds(ctx: Ctx, t: number): void {
   // The flock takes ~9 s to cross, then stays off-screen for the rest of 40 s.
   const lead = ((t * 46) % 1840) - 60;
@@ -75,7 +58,6 @@ export const drawCritters: Layer = (ctx, { weather, sky, animated }, t) => {
   if (!weather.critters) return;
   const night = sky.starAmount === 1;
 
-  if (!night) drawChickens(ctx, t);
   drawCat(ctx, t, animated);
   if (!night && animated) drawBirds(ctx, t);
 };

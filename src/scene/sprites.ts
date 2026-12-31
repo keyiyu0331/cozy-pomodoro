@@ -63,28 +63,6 @@ export const CAT_SIT: Sprite = [
   '..kkkkkkk.',
 ];
 
-// ---------- chicken (w = feathers, r = comb, y = beak and legs, e = eye) ----------
-
-export const CHICKEN_PALETTE: Palette = { w: '#fbf6ea', r: '#d2452f', y: '#f0a030', e: '#2b2118' };
-
-export const CHICKEN_STAND: Sprite = [
-  '....r..',
-  '...ww..',
-  '...wey.',
-  'wwwww..',
-  '.wwww..',
-  '..y.y..',
-];
-
-export const CHICKEN_PECK: Sprite = [
-  '.......',
-  '.......',
-  'wwwwr..',
-  '.wwwww.',
-  '..y.wey',
-  '..y....',
-];
-
 // ---------- bird in flight (b = body), two wing positions ----------
 
 export const BIRD_PALETTE: Palette = { b: '#3a3a4a' };
