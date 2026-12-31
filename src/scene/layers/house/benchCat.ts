@@ -12,36 +12,34 @@ const PALETTE: Palette = {
 
 // Front paws stay put as the tail tip curls and uncurls to the right.
 const head = [
+  '.k.....k.....',
+  '.kgk.kgk.....',
+  '.kdwwwdk.....',
+  'kwtgdgtwk....',
+  'kcbedebck....',
+  '.kgdpdgk.....',
+  '..kctck......',
+];
+const sit = [
+  '..kwwwcck....',
+  '..kcwwcwck.kk',
+  '.ktgktgkskkgk',
+  '.kddkddkddgk.',
+  '..kkkkkkkkk..',
+];
+const tailUp = [
+  '..kwwwcck..k.',
+  '..kcwwcwckkgk',
+  '.ktgktgkskdk.',
+  '.kddkddkddgk.',
+  '..kkkkkkkkk..',
+];
+const loaf = [
   '.k.......k.....',
   '.kgk...kgk.....',
   '.kgpkkkpgk.....',
   '.kdgwwwgdk.....',
   '.kcttcttck.....',
-  'kwtgdgdgtwk....',
-  'kcdbedebdck....',
-  '.kcgdpdgck.....',
-  '..kctgtck......',
-];
-const sit = [
-  '...kwwwcck.....',
-  '...kwwwcwwk....',
-  '...kcwccwck..kk',
-  '...ktwtkcsk.kgk',
-  '..kggkggkskkgdk',
-  '..kddkddkddgdk.',
-  '...kkkkkkkkkk..',
-];
-const tailUp = [
-  '...kwwwcck.....',
-  '...kwwwcwwk..k.',
-  '...kcwccwck.kgk',
-  '...ktwtkcsk.kdk',
-  '..kggkggkskkgk.',
-  '..kddkddkddgdk.',
-  '...kkkkkkkkkk..',
-];
-const loaf = [
-  ...head.slice(0, 5),
   'kwtgdgdgtwkkk..',
   'kcdbedebdcwwwk.',
   '.kcgdpdgcwwwwck',
@@ -98,6 +96,6 @@ export function drawBenchCat(ctx: Ctx, t: number, animated: boolean): void {
   const sprite = benchCatSprite(t, animated);
   const x = SHOP_WINDOW.x + Math.floor((SHOP_WINDOW.w - sprite[0].length) / 2);
   const seat = BASE - 7;
-  rect(ctx, x + 2, seat, 12, 1, '#61364980');
+  rect(ctx, x + 2, seat, sprite[0].length - 3, 1, '#61364980');
   drawSprite(ctx, sprite, x, seat - sprite.length, PALETTE);
 }
