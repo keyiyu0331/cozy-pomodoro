@@ -1,6 +1,23 @@
 // Each path is on the same 16 × 16 pixel grid. Only the small utility
 // symbols inherit the button colour. The dock sprites have their own inks.
 const icons = {
+  // The title cat uses a finer 32 × 32 grid for the whiskers and smile.
+  cat: <g transform="scale(.5)">
+    <path fill="#49323a" d="M3 4h4v1h1v1h1v1h1v1h1v1h10V8h1V7h1V6h1V5h1V4h4v2h1v9h1v8h-1v2h-2v1h-2v1h-2v1H8v-1H6v-1H4v-1H2v-2H1v-8h1V6h1z"/>
+    <path fill="#ffeed7" d="M3 15h1v-5h24v5h1v1h1v7h-1v1h-2v1h-2v1h-2v1H9v-1H7v-1H5v-1H3v-1H2v-7h1z"/>
+    {['#98766e', '#c6947b'].map((fur, i) => (
+      <g key={fur} transform={i ? 'translate(32 0) scale(-1 1)' : undefined}>
+        <path fill={fur} d="M4 5h3v1h1v1h1v1h1v1h1v1h2v4h-1v2h-2v1H7v1H2v-2h1V6h1z"/>
+        <path fill="#ffa7ab" d="M4 7h1v1h1v1h1v1h1v1H7v1H5v1H4z"/>
+        <path fill="#594045" opacity=".36" d="M9 12h1v2H9v1H8v-2h1z"/>
+        <path fill="#352936" d="M9 18h2v1h1v1h-1v1H9v-1H8v-1h1z"/>
+        <path fill="#ff9ca1" d="M6 21h2v1h1v1H8v1H6v-1H5v-1h1z"/>
+        <path fill="#49323a" d="M0 19h4v1H0zm1 3h3v1H1zm1 2h3v1H2zm10-1h1v1h2v-1h1v1.5h-1v.5h-2v-1h-1z"/>
+      </g>
+    ))}
+    <path fill="#763c41" d="M14.5 20h3v1.5h-1V23h-1v-1.5h-1z"/>
+    <path fill="#e88c88" d="M15 20h2v1h-2z"/>
+  </g>,
   tomato: <>
     <path fill="#592e33" d="M7 0h3v2h3v2h1v1h1v2h1v5h-1v2h-2v1h-2v1H5v-1H3v-1H1v-2H0V7h1V5h1V4h2V2h3z"/>
     <path fill="#cf4444" d="M3 5h10v1h1v1h1v5h-2v2h-3v1H6v-1H3v-1H2v-2H1V7h1V6h1z"/>

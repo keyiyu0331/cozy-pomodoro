@@ -12,7 +12,7 @@ export function SpaceTitle() {
   const title = useSettingsStore(spaceTitle);
   return (
     <span className={styles.title} title={title}>
-      <PixelIcon name="tomato" size={40} />
+      <PixelIcon name="cat" size={40} />
       <span className={styles.text} dir="auto">{title}</span>
     </span>
   );
