@@ -1,45 +1,69 @@
-// The flowering vine and bushes around the house, drawn as clumps of
-// single-pixel blooms. Each clump is a rough circle; a repeatable "dice
-// roll" per pixel decides whether a bloom is there and how light it is, so
-// the plant looks full but never flickers. Colours come from VINE in
-// layout.ts: lilac in spring and summer, mauve in autumn, frosted in winter.
-
 import type { Season } from '../../../types';
-import { rand, type Ctx } from '../../draw';
-import { VINE } from './layout';
+import { rand, rect, type Ctx } from '../../draw';
+import { drawSprite } from '../../sprites';
+import { COLORS as C, EAVE_TOP, L, R, UPPER_WINDOWS } from './layout';
 
-export interface Clump {
-  x: number;
-  y: number;
-  radius: number;
+const palettes = {
+  spring: ['#245354', '#478055', '#82b64e', '#cce272', '#c4436d', '#ff859a', '#fff2ce'],
+  summer: ['#183f4a', '#21664e', '#56a249', '#a8d650', '#c26228', '#ffac30', '#fff5b1'],
+  autumn: ['#623345', '#a34832', '#da702a', '#ffb234', '#ad3631', '#ffbd3c', '#fff0b2'],
+  winter: ['#36496a', '#517199', '#a8c6e6', '#e7f6ff', '#98b3df', '#deefff', '#ffffff'],
+};
+
+const leaves = [
+  '..h...h..',
+  'h.hh.hl.h',
+  'lh.lll.hl',
+  '.llmlllm.',
+  'hmlmmlmd.',
+  '.mdmmdd..',
+  '...dd.d..',
+];
+const bloom = ['.hh.', 'hlhl', 'dll.', '.d..'];
+
+/** Layered leafy fans with sunlit tips and little clusters of petals. */
+export function foliage(c: Ctx, season: Season, x: number, y: number, flowers = true) {
+  const [d, m, l, h, shade, petals, tip] = palettes[season];
+  drawSprite(c, leaves, x - 4, y - 3, { d, m, l, h }, x % 2 === 0);
+  if (flowers) drawSprite(c, bloom, x - 2, y - 3, { d: shade, l: petals, h: tip });
 }
 
-export function drawVine(ctx: Ctx, clumps: Clump[], season: Season): void {
-  const look = VINE[season];
+function cascade(c: Ctx, season: Season, x: number, y: number, length: number) {
+  const colors = season === 'spring' || season === 'summer'
+    ? ['#594488', '#9269c7', '#c9a2ed', '#f4d7ff']
+    : palettes[season].slice(3);
+  for (let i = 0; i < length; i++) {
+    const width = i >= length - 2 ? 1 : 2 + i % 2;
+    const left = x - Math.floor(width / 2);
+    rect(c, left, y + i, width, 1, colors[i % 2]);
+    rect(c, left, y + i, 1, 1, colors[2 + (i % 3 === 0 ? 1 : 0)]);
+  }
+}
 
-  for (const clump of clumps) {
-    const r = clump.radius;
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        const distance = Math.sqrt(dx * dx + dy * dy) / r; // 0 centre .. 1 rim
-        if (distance > 1) continue;
-        const x = clump.x + dx;
-        const y = clump.y + dy;
-        const roll = rand(x * 13.7 + y * 71.3);
+export function drawVine(c: Ctx, season: Season) {
+  // Wooden flower boxes cast a shadow on the facade. Each has its own
+  // arrangement, leaving the clear central part of the window visible.
+  for (const { x, y, w, h } of UPPER_WINDOWS) {
+    rect(c, x - 2, y + h + 1, w + 4, 4, C.ink);
+    rect(c, x - 1, y + h + 1, w + 2, 2, C.plank[1]);
+    rect(c, x - 2, y + h + 1, w + 4, 1, C.plank[3]);
+    for (let dx = 2; dx < w; dx += 5) foliage(c, season, x + dx, y + h - 1, dx !== 7);
+  }
 
-        // Blooms thin out towards the rim.
-        if (roll > (distance > 0.8 ? 0.6 : 0.96)) continue;
-
-        // Light comes from the upper left; blooms share a shade in small
-        // patches (2×2) so they read as flower clusters rather than as noise.
-        const light = (-dx - dy) / (2 * r); // -1 lower right .. 1 upper left
-        const patch = rand(Math.floor(x / 2) * 7.9 + Math.floor(y / 2) * 23.1);
-        let tone = Math.round(2 + light * 1.6 + (patch - 0.5) * 2.2);
-        tone = Math.max(0, Math.min(4, tone));
-        const leaf = rand(x * 3.3 + y * 9.1) > 0.9; // a few leaves show through
-        ctx.fillStyle = leaf ? look.leaf : look.tones[tone];
-        ctx.fillRect(x, y, 1, 1);
-      }
+  // The vine climbs the left post, then spills over the lower roof.
+  for (let i = 0; i < 11; i++) {
+    const x = L + Math.round(Math.sin(i * 1.7) * 2);
+    foliage(c, season, x, EAVE_TOP + 30 - i * 4, false);
+  }
+  for (const [start, count] of [[L - 6, 6], [R - 10, 4]]) {
+    for (let i = 0; i < count; i++) {
+      const x = start + i * 3;
+      const y = EAVE_TOP + 4 - Math.round(rand(x) * 3);
+      cascade(c, season, x, y + 1, 6 + Math.floor(rand(x + 6) * 6));
+      foliage(c, season, x, y, false);
     }
+  }
+  for (const [x, y] of [[R - 2, 86], [R - 4, 90], [R - 3, 94], [R, 98], [R + 1, 103]]) {
+    foliage(c, season, x, y, false);
   }
 }

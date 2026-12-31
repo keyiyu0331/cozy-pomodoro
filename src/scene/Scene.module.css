@@ -1,5 +1,5 @@
 .canvas {
-  position: fixed; /* stays put while the panels scroll over it */
+  position: fixed; /* keep the landscape fixed behind the controls */
   z-index: 0;
   image-rendering: pixelated; /* scale up as sharp blocks, never blurry */
 }

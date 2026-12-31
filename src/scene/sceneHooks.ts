@@ -5,11 +5,15 @@ import { useEffect, useState } from 'react';
 import { timeOfDayAt } from '../lib/timeOfDay';
 import { useSettingsStore } from '../state/settingsStore';
 import type { TimeOfDay } from '../types';
-import { coverLayout, type SceneLayout } from './scale';
+import { houseFraming } from './layers/house/layout';
+import { coverLayout } from './scale';
 
 /** Scene size/position for the current window; updates when it is resized. */
-export function useSceneLayout(): SceneLayout {
-  const measure = () => coverLayout(window.innerWidth, window.innerHeight);
+export function useSceneLayout() {
+  const measure = () => {
+    const layout = coverLayout(window.innerWidth, window.innerHeight);
+    return { ...layout, ...houseFraming(window.innerWidth / layout.scale) };
+  };
   const [layout, setLayout] = useState(measure);
   useEffect(() => {
     const onResize = () => setLayout(measure());

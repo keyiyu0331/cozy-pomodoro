@@ -8,6 +8,7 @@
 
 import { SCENE_H, SCENE_W, type Ctx } from './draw';
 import { drawScene } from './drawScene';
+import { houseFrame } from './layers/house/layout';
 import type { SceneState } from './themeConfig';
 import { createWind, windForWeather } from './wind';
 
@@ -22,21 +23,19 @@ export interface Renderer {
   stop: () => void;
 }
 
-function makeBuffer(): { canvas: HTMLCanvasElement; ctx: Ctx } {
-  const canvas = document.createElement('canvas');
-  canvas.width = SCENE_W;
-  canvas.height = SCENE_H;
-  return { canvas, ctx: canvas.getContext('2d')! };
+// Preserve fine sprite features when the house is scaled down. The rest
+// of the scene still draws on its original integer 320 × 180 grid.
+function sizeBuffer(ctx: Ctx, density: number) {
+  ctx.canvas.width = SCENE_W * density;
+  ctx.canvas.height = SCENE_H * density;
+  ctx.imageSmoothingEnabled = false;
+  ctx.scale(density, density);
 }
 
 export function createRenderer(canvas: HTMLCanvasElement): Renderer {
-  canvas.width = SCENE_W;
-  canvas.height = SCENE_H;
   const ctx = canvas.getContext('2d')!;
-  ctx.imageSmoothingEnabled = false;
-
-  const photo = makeBuffer(); // the old scene, frozen, during a fade
-  const incoming = makeBuffer(); // the new scene, drawn fresh each frame of a fade
+  const photo = document.createElement('canvas').getContext('2d')!;
+  const incoming = document.createElement('canvas').getContext('2d')!;
 
   let state: SceneState | null = null;
   // The wind eases toward each new weather's strength instead of jumping.
@@ -68,11 +67,11 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       return;
     }
     const progress = Math.min(1, (now - fadeStart) / FADE_MS);
-    drawScene(incoming.ctx, state, t, animated, wind);
+    drawScene(incoming, state, t, animated, wind);
     ctx.globalAlpha = 1;
-    ctx.drawImage(photo.canvas, 0, 0);
+    ctx.drawImage(photo.canvas, 0, 0, SCENE_W, SCENE_H);
     ctx.globalAlpha = progress;
-    ctx.drawImage(incoming.canvas, 0, 0);
+    ctx.drawImage(incoming.canvas, 0, 0, SCENE_W, SCENE_H);
     ctx.globalAlpha = 1;
     if (progress >= 1) fadeStart = null;
   }
@@ -81,23 +80,29 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
 
   return {
     setState(next) {
+      const sameFrame = state !== null && state.compact === next.compact && state.inset === next.inset;
       const same =
-        state &&
-        state.season === next.season &&
+        sameFrame &&
+        state?.season === next.season &&
         state.weather === next.weather &&
         state.timeOfDay === next.timeOfDay;
       if (same) return;
       if (wind) wind.setTarget(windForWeather(next.weather));
       else wind = createWind(windForWeather(next.weather)); // first scene: no easing needed
-      if (state) {
-        photo.ctx.drawImage(canvas, 0, 0); // works mid-fade too: we photograph the blend
+      if (!sameFrame) {
+        const { density } = houseFrame(next);
+        for (const buffer of [ctx, photo, incoming]) sizeBuffer(buffer, density);
+        fadeStart = null;
+      } else if (animated) {
+        photo.drawImage(canvas, 0, 0, SCENE_W, SCENE_H); // works mid-fade too: we photograph the blend
         fadeStart = performance.now();
-      }
+      } else fadeStart = null;
       state = next;
       needsDraw = true;
     },
     setAnimated(value) {
       animated = value;
+      if (!animated) fadeStart = null;
       needsDraw = true;
     },
     stop() {

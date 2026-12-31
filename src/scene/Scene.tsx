@@ -25,8 +25,8 @@ export function Scene() {
   }, []);
 
   useEffect(() => {
-    rendererRef.current?.setState({ season, weather, timeOfDay });
-  }, [season, weather, timeOfDay]);
+    rendererRef.current?.setState({ season, weather, timeOfDay, compact: layout.compact, inset: layout.inset });
+  }, [season, weather, timeOfDay, layout.compact, layout.inset]);
 
   useEffect(() => {
     rendererRef.current?.setAnimated(!reducedMotion);

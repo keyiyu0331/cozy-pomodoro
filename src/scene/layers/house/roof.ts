@@ -1,83 +1,102 @@
-// Draws a Japanese tiled roof (kawara): courses of rounded tiles, darker
-// where they overlap, with a few sun-bleached and mossy-dark patches so it
-// doesn't look flat. In winter the upper part is covered in snow.
+import { disc, rand, rect, type Ctx } from '../../draw';
+import { COLORS as C, EAVE_TOP, L, LOWER_TOP, PIPE, R, ROOF_TOP, ROUND_WINDOW, UPPER_TOP } from './layout';
 
-import { rand, type Ctx } from '../../draw';
-import { COLORS } from './layout';
-
-export interface RoofShape {
-  /** First row of tiles. */
-  top: number;
-  rows: number;
-  /** Left and right ends of the top row; each row below is 1 pixel wider on both sides. */
-  left: number;
-  right: number;
-  /** How many rows from the top are under snow (0 = none). */
-  snowRows: number;
-  /** Changes the pattern of worn patches, so two roofs don't match. */
-  seed: number;
+export function drawChimney(c: Ctx, snow: boolean) {
+  const { x, top } = PIPE;
+  rect(c, x - 4, top, 9, 16, C.ink);
+  for (let i = 0; i < 6; i++) {
+    const y = top + 2 + i * 2;
+    rect(c, x - 3, y, 7, 2, C.tile[1]);
+    rect(c, x - 3, y, 5, 1, C.tile[i % 2 ? 4 : 3]);
+    rect(c, x - 3, y + 1, 5, 1, C.plasterDeep);
+    rect(c, x - 2 + (i % 2) * 2, y, 1, 1, C.timber);
+  }
+  rect(c, x - 5, top - 1, 11, 4, C.ink);
+  rect(c, x - 5, top - 1, 10, 1, snow ? C.snow : C.plank[3]);
+  rect(c, x - 4, top, 7, 2, C.tile[3]);
+  rect(c, x - 4, top, 7, 1, C.tile[4]);
 }
 
-const COURSE = 3; // rows per course of tiles
-const TILE = 4; // pixels per tile across
-
-function tileColor(x: number, row: number, seed: number): string {
-  const course = Math.floor(row / COURSE);
-  const rowInCourse = row % COURSE;
-  const column = (((x + (course % 2) * 2) % TILE) + TILE) % TILE;
-  // Worn patches: a block of a few tiles shares one "dice roll".
-  const patch = rand(Math.floor(x / 7) * 31 + course * 17 + seed);
-  let tone = 2;
-  if (patch > 0.8) tone = 3;
-  if (patch < 0.14) tone = 1;
-  if (rowInCourse === COURSE - 1) tone -= 1; // shadow where the next course overlaps
-  else if (column === 0) tone -= 1; // the groove between two tiles
-  else if (rowInCourse === 0 && column === 2) tone += 1; // highlight on the tile's back
-  return COLORS.tile[Math.max(0, Math.min(4, tone))];
-}
-
-export function drawTiledRoof(ctx: Ctx, shape: RoofShape): void {
-  const { top, rows, snowRows, seed } = shape;
-  for (let row = 0; row < rows; row++) {
-    const left = shape.left - row;
-    const right = shape.right + row;
-    const y = top + row;
-    for (let x = left; x < right; x++) {
-      // Snow lies on the upper rows, with a ragged lower edge.
-      const snowEdge = snowRows + Math.round(rand(Math.floor(x / 3) + seed) * 2);
-      let color: string;
-      if (snowRows > 0 && row < snowEdge) {
-        color = row === snowEdge - 1 || rand(x * 3 + row * 11) > 0.9 ? COLORS.snowShade : COLORS.snow;
-      } else if (x === left || x === right - 1) {
-        color = COLORS.tile[0]; // the roof's outer edge
-      } else {
-        color = tileColor(x, row, seed);
-      }
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y, 1, 1);
+// Both roofs flare near the tips. The hip faces away from the sun. Tile
+// courses step sideways by half a tile to keep seams from lining up.
+function tiles(c: Ctx, top: number, bottom: number, overhang: number, snow: boolean) {
+  const height = bottom - top;
+  const left = L - overhang;
+  const right = R + overhang;
+  const rise = (x: number) => Math.floor(Math.max(0, 11 - Math.min(x - left, right - x)) ** 2 / 35);
+  for (let x = left; x <= right; x++) {
+    const up = rise(x);
+    const end = bottom - up;
+    const distance = Math.min(x - left, right - x);
+    const start = top + Math.max(0, Math.floor(height - distance * 1.4)) - up;
+    // A dark fascia and a sunlit lip over the exposed rafter ends.
+    rect(c, x, end - 1, 1, 3, C.ink);
+    rect(c, x, end - 1, 1, 1, C.tile[2]);
+    if (x % 4 < 2) rect(c, x, end, 1, 1, C.plank[1]);
+    if (distance > 5 && x % 6 < 3) rect(c, x, end + 2, 1, 1, C.timber);
+    for (let y = start; y < end - 1; y++) {
+      const row = y + up - top;
+      const course = Math.floor(row / 3);
+      const u = x + 2 * (course % 2);
+      const patch = rand(Math.floor(u / 5) + course * 71 + top);
+      const hip = distance < (height - row) * 0.7 + row * 0.64;
+      let shade = hip && x > R - 16 ? 2 : 4;
+      if (patch < 0.33) shade--;
+      if (row % 3 === 2) shade -= 1;
+      if (u % 5 === 0) shade--;
+      if (row % 3 === 0 && u % 5 === 1) shade++;
+      if (row === 0) shade = 1;
+      const snowLine = height * 0.63 + 3 * Math.sin(x / 5) + rand(Math.floor(x / 3)) * 3;
+      let color = C.tile[Math.max(0, shade)];
+      if (snow && row < snowLine) color = row + 2 > snowLine ? C.snowShade : C.snow;
+      if (y === start && start > top) color = C.ink;
+      rect(c, x, y, 1, 1, color);
     }
   }
-  // The eave: a dark underside, with corners that tip up a little.
-  const bottom = top + rows;
-  const left = shape.left - rows;
-  const right = shape.right + rows;
-  ctx.fillStyle = COLORS.tile[0];
-  ctx.fillRect(left + 1, bottom, right - left - 2, 1);
-  ctx.fillRect(left - 1, bottom - 2, 2, 1);
-  ctx.fillRect(right - 1, bottom - 2, 2, 1);
 }
 
-/** The cap of round tiles along the top of the main roof. */
-export function drawRidge(ctx: Ctx, left: number, right: number, y: number, snow: boolean): void {
-  for (let x = left; x < right; x++) {
-    const bump = (x - left) % 4 === 0;
-    ctx.fillStyle = snow ? COLORS.snow : bump ? COLORS.tile[4] : COLORS.tile[3];
-    ctx.fillRect(x, y, 1, 1);
-    ctx.fillStyle = snow ? COLORS.snowShade : bump ? COLORS.tile[1] : COLORS.tile[2];
-    ctx.fillRect(x, y + 1, 1, 1);
+export function drawRoof(c: Ctx, snow: boolean) {
+  tiles(c, ROOF_TOP, UPPER_TOP, 10, snow);
+  tiles(c, EAVE_TOP, LOWER_TOP, 7, snow);
+  const ridgeLeft = L + 5;
+  const ridgeRight = R - 5;
+  rect(c, ridgeLeft, ROOF_TOP - 3, ridgeRight - ridgeLeft, 3, C.tile[1]);
+  rect(c, ridgeLeft, ROOF_TOP - 3, ridgeRight - ridgeLeft, 1, snow ? C.snow : C.tile[5]);
+  for (let x = ridgeLeft; x <= ridgeRight; x += 4) {
+    rect(c, x, ROOF_TOP - 2, 2, 1, snow ? C.snowShade : C.tile[3]);
   }
-  // End caps, one pixel taller.
-  ctx.fillStyle = snow ? COLORS.snow : COLORS.tile[1];
-  ctx.fillRect(left - 1, y - 1, 2, 3);
-  ctx.fillRect(right - 1, y - 1, 2, 3);
+  // Small turned-up end caps.
+  for (const x of [ridgeLeft, ridgeRight]) {
+    rect(c, x - 1, ROOF_TOP - 4, 3, 4, C.tile[1]);
+    rect(c, x, ROOF_TOP - 4, 1, 3, snow ? C.snow : C.tile[5]);
+  }
+
+  // Projecting gable and its shadow on the rear roof.
+  const { x, y, radius } = ROUND_WINDOW;
+  const peak = UPPER_TOP - 33;
+  for (let i = 0; i <= 25; i++) {
+    const h = Math.round(1.22 * i - Math.max(0, i - 19) * 0.55);
+    const roofY = peak + h;
+    const shadowY = Math.max(ROOF_TOP, roofY + 2);
+    if (i < 23) rect(c, x + i + 6, shadowY, 1, UPPER_TOP - shadowY, '#58233b66');
+    for (const side of [-1, 1]) {
+      const col = x + i * side;
+      if (i <= 21) {
+        rect(c, col, roofY + 5, 1, UPPER_TOP - roofY - 5, C.plasterShade);
+        if (roofY + 9 < UPPER_TOP) rect(c, col, roofY + 9, 1, UPPER_TOP - roofY - 9, C.plaster);
+      }
+      rect(c, col, roofY, 1, 8, C.ink);
+      rect(c, col, roofY + 1, 1, 3, snow ? C.snowShade : C.tile[side < 0 ? 4 : 2]);
+      rect(c, col, roofY, 1, 1, snow ? C.snow : C.tile[5]);
+      rect(c, col, roofY + 5, 1, 1, C.plank[2]);
+    }
+  }
+  rect(c, x - 1, peak + 7, 3, UPPER_TOP - peak - 7, C.timber);
+  for (const dx of [-13, 12]) rect(c, x + dx, y + 3, 2, 10, C.timber);
+  rect(c, x - 21, UPPER_TOP - 2, 43, 3, C.ink);
+  rect(c, x - 20, UPPER_TOP - 2, 41, 1, C.plank[2]);
+  disc(c, x, y + 1, radius + 2, C.plasterDeep);
+  disc(c, x, y, radius + 2, C.ink);
+  disc(c, x, y, radius + 1, C.plank[1]);
+  disc(c, x, y, radius, C.ink);
 }

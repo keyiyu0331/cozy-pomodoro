@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Ctx } from './draw';
-import { mix, rand } from './draw';
+import { GROUND_Y, HOUSE_DOOR_X, mix, rand, SCENE_W } from './draw';
 import { drawScene } from './drawScene';
+import { houseFrame, houseFraming, L, R } from './layers/house/layout';
 import { drawBoughs } from './tree/boughs';
 import { coverLayout } from './scale';
 import { getSceneTheme, SEASON_ORDER, SEASONS, TIME_ORDER, WEATHER_ORDER, WEATHERS } from './themeConfig';
@@ -200,5 +201,47 @@ describe('lakeside sprites', () => {
     expect(a[0]).toEqual(b[0]);
     expect(a.slice(1)).not.toEqual(b.slice(1));
     expect(offsets(0, false)).toEqual(offsets(1, false));
+  });
+
+  it('draws a compact scene in every season, including the lights after dark', () => {
+    for (const season of SEASON_ORDER) {
+      const { ctx, rects } = fakeContext();
+      drawScene(ctx, { ...state, season, compact: true, timeOfDay: 'night' }, 3);
+      expect(rects()).toBeGreaterThan(500);
+    }
+  });
+});
+
+describe('tea house framing', () => {
+  it.each([[1280, 720], [1366, 768], [1178, 932], [390, 844]])(
+    'keeps the facade visible and aligns the steps with the path at %i × %i',
+    (width, height) => {
+      const layout = coverLayout(width, height);
+      const columns = width / layout.scale;
+      const { x, y, scale, doorX } = houseFrame(houseFraming(columns));
+      const cropLeft = (SCENE_W - columns) / 2;
+      expect(x + L * scale).toBeGreaterThanOrEqual(cropLeft);
+      expect(x + R * scale).toBeLessThanOrEqual(cropLeft + columns);
+      expect(Math.abs(doorX - (x + HOUSE_DOOR_X * scale))).toBeLessThanOrEqual(0.5);
+      expect(y + GROUND_Y * scale).toBeCloseTo(GROUND_Y);
+    },
+  );
+
+  it('uses the same placement for the building, garden and illuminated windows', () => {
+    const { ctx } = fakeContext();
+    const translates: number[][] = [];
+    const scales: number[][] = [];
+    const record = {
+      translate: (x: number, y: number) => translates.push([x, y]),
+      scale: (x: number, y: number) => scales.push([x, y]),
+    };
+    const trace = new Proxy(ctx, {
+      get: (target, key) => Reflect.get(record, key) ?? Reflect.get(target, key),
+    });
+    const frame = houseFraming(196);
+    const { x, y, scale } = houseFrame(frame);
+    drawScene(trace, { ...frame, season: 'winter', timeOfDay: 'night', weather: 'snow' }, 1);
+    expect(translates).toEqual(Array(3).fill([x, y]));
+    expect(scales).toEqual(Array(3).fill([scale, scale]));
   });
 });

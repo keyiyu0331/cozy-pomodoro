@@ -1,188 +1,140 @@
-// The two floors of the house: a plaster-and-dark-timber upper floor, and a
-// wooden shopfront below with a sliding door, a noren curtain, a signboard
-// and a paper lantern. `drawGlass` is separate because it runs twice: with
-// dark glass by day, and again with glowing glass after the night tint.
-
-import { disc, rand, rect, type Ctx } from '../../draw';
+import { rand, rect, type Ctx } from '../../draw';
+import { drawSprite } from '../../sprites';
 import {
-  BASE,
-  COLORS as C,
-  DOOR,
-  EAVE_TOP,
-  L,
-  LANTERN,
-  LATTICE_WINDOW,
-  LOWER_TOP,
-  R,
-  ROUND_WINDOW,
-  SHOP_WINDOW,
-  UPPER_TOP,
-  UPPER_WINDOW,
+  BASE, COLORS as C, DOOR, EAVE_TOP, L, LANTERN, LATTICE_WINDOW,
+  LOWER_TOP, R, ROUND_WINDOW, SHOP_WINDOW, UPPER_TOP, UPPER_WINDOWS,
 } from './layout';
 
-/** Upper floor: cream plaster panels inside a dark timber frame. */
-export function drawUpperFloor(ctx: Ctx): void {
-  const left = L + 3;
-  const width = R - L - 6;
-  const height = EAVE_TOP - UPPER_TOP;
-  rect(ctx, left, UPPER_TOP, width, height, C.plaster);
+interface WindowBox { x: number; y: number; w: number; h: number }
 
-  // Weathering: slightly darker blotches, and shade under the roof.
-  for (let i = 0; i < 40; i++) {
-    rect(ctx, left + rand(i + 40) * (width - 3), UPPER_TOP + 3 + rand(i + 90) * (height - 5), 2 + rand(i) * 2, 1, C.plasterShade);
-  }
-  rect(ctx, left, UPPER_TOP, width, 2, C.plasterDeep);
-  rect(ctx, left, UPPER_TOP + 2, width, 1, C.plasterShade);
-
-  // Timber frame: corner posts, a top beam and a bottom beam, two inner posts.
-  rect(ctx, left, UPPER_TOP, 2, height, C.timber);
-  rect(ctx, left + width - 2, UPPER_TOP, 2, height, C.timber);
-  rect(ctx, left, UPPER_TOP + 3, width, 1, C.timber);
-  rect(ctx, left, EAVE_TOP - 2, width, 2, C.timber);
-  rect(ctx, UPPER_WINDOW.x - 4, UPPER_TOP + 3, 1, height - 3, C.timberLight);
-  rect(ctx, ROUND_WINDOW.x - 9, UPPER_TOP + 3, 1, height - 3, C.timberLight);
-
-  // The wide window's frame, sill and a little railing beneath it.
-  const w = UPPER_WINDOW;
-  const windowW = w.panes * (w.paneW + 1) + 1;
-  rect(ctx, w.x - 1, w.y - 1, windowW + 2, w.h + 2, C.timber);
-  rect(ctx, w.x - 2, w.y + w.h + 1, windowW + 4, 1, C.plank[2]);
-  for (let x = w.x - 1; x < w.x + windowW + 1; x += 3) rect(ctx, x, w.y + w.h + 2, 1, 3, C.timberLight);
-  rect(ctx, w.x - 2, w.y + w.h + 4, windowW + 4, 1, C.plank[1]);
-
-  // The round window's frame.
-  disc(ctx, ROUND_WINDOW.x, ROUND_WINDOW.y, ROUND_WINDOW.radius, C.timber);
+function frame(c: Ctx, { x, y, w, h }: WindowBox) {
+  rect(c, x - 2, y - 2, w + 4, h + 4, C.ink);
+  rect(c, x - 1, y - 1, w + 2, h + 2, C.plank[0]);
+  rect(c, x - 2, y - 2, w + 4, 1, C.timber);
+  rect(c, x - 2, y, 1, h, C.plank[2]);
+  rect(c, x - 3, y + h, w + 6, 1, C.plank[3]);
 }
 
-/** Ground floor: plank walls on a stone footing, and everything on them. */
-export function drawLowerFloor(ctx: Ctx): void {
-  const width = R - L;
-  // Planks: 4 rows each, with lighter and darker stretches along their length.
-  for (let y = LOWER_TOP; y < BASE - 2; y++) {
-    const plank = Math.floor((y - LOWER_TOP) / 4);
-    const seam = (y - LOWER_TOP) % 4 === 3;
-    for (let x = L; x < R; x++) {
-      const stretch = rand(Math.floor((x + plank * 5) / 6) * 3.1 + plank * 41);
-      const tone = seam ? 0 : stretch > 0.72 ? 3 : stretch < 0.2 ? 1 : 2;
-      ctx.fillStyle = C.plank[tone];
-      ctx.fillRect(x, y, 1, 1);
+function post(c: Ctx, x: number, y: number, h: number) {
+  rect(c, x, y, 3, h, C.ink);
+  rect(c, x, y + 1, 2, h - 2, C.timber);
+  rect(c, x, y + 3, 1, h - 5, C.plank[1]);
+  rect(c, x - 1, y + 2, 5, 2, C.timber);
+}
+
+export function drawWalls(c: Ctx) {
+  rect(c, L + 2, UPPER_TOP, R - L - 4, EAVE_TOP - UPPER_TOP, C.plaster);
+  rect(c, L + 2, UPPER_TOP, R - L - 4, 5, C.plasterDeep);
+  rect(c, L + 2, UPPER_TOP + 5, R - L - 4, 2, C.plasterShade);
+  for (const x of [L + 2, L + 34, R - 6]) post(c, x, UPPER_TOP, EAVE_TOP - UPPER_TOP);
+  for (const w of UPPER_WINDOWS) {
+    frame(c, w);
+    // Side shutters and iron fittings.
+    for (const x of [w.x - 5, w.x + w.w + 2]) {
+      rect(c, x, w.y, 3, w.h, C.plank[0]);
+      for (let i = 1; i < w.h; i += 3) rect(c, x, w.y + i, 3, 1, C.plank[2]);
+      rect(c, x + 1, w.y + 2, 2, 1, C.ink);
     }
   }
-  rect(ctx, L, LOWER_TOP, width, 2, C.timber); // shade under the eave
-  rect(ctx, L, LOWER_TOP, 2, BASE - LOWER_TOP, C.timber); // corner posts
-  rect(ctx, R - 2, LOWER_TOP, 2, BASE - LOWER_TOP, C.timber);
 
-  // Stone footing.
-  for (let x = L - 1; x < R + 1; x++) {
-    ctx.fillStyle = C.stone[1 + Math.floor(rand(Math.floor(x / 5) + 7) * 2.99)];
-    ctx.fillRect(x, BASE - 2, 1, 2);
+  // Lower storey. Recessed cedar boards and a deep shadow under the awning.
+  rect(c, L, LOWER_TOP, R - L, BASE - LOWER_TOP, C.timber);
+  for (let y = LOWER_TOP + 2; y < BASE - 3; y += 3) {
+    for (let x = L; x < R; x += 5) {
+      const tone = rand(x + y * 11) < 0.7 ? 1 : 0;
+      rect(c, x, y, 5, 2, C.plank[tone]);
+      rect(c, x, y, 3, 1, C.plank[tone + 1]);
+    }
   }
+  for (const x of [L, DOOR.x - 3, DOOR.x + DOOR.w, R - 3]) post(c, x, LOWER_TOP, BASE - LOWER_TOP);
+  rect(c, L, LOWER_TOP, R - L, 5, '#43253c99');
+  frame(c, LATTICE_WINDOW);
+  frame(c, SHOP_WINDOW);
 
-  // Lattice window (left): frame now, bars are drawn over the glass.
-  const lw = LATTICE_WINDOW;
-  rect(ctx, lw.x - 1, lw.y - 1, lw.w + 2, lw.h + 2, C.timber);
-  rect(ctx, lw.x - 2, lw.y + lw.h + 1, lw.w + 4, 1, C.plank[3]);
+  // Entrance and two sliding door panels.
+  rect(c, DOOR.x, DOOR.y, DOOR.w, DOOR.h, C.ink);
+  for (const x of [DOOR.x + 1, DOOR.x + 11]) {
+    rect(c, x, DOOR.y + 6, 8, 15, C.plank[0]);
+    rect(c, x + 1, BASE - 7, 6, 3, C.timber);
+    rect(c, x + 1, BASE - 7, 6, 1, C.plank[1]);
+  }
+  for (const x of [DOOR.x + 8, DOOR.x + 11]) rect(c, x, BASE - 10, 1, 2, C.plank[3]);
 
-  // Sliding door: frame and two panels with wooden lower thirds.
-  rect(ctx, DOOR.x - 1, DOOR.y - 1, DOOR.w + 2, DOOR.h + 1, C.timber);
-  rect(ctx, DOOR.x, DOOR.y, DOOR.w, DOOR.h, C.plank[1]);
-  rect(ctx, DOOR.x + DOOR.w / 2 - 1, DOOR.y, 2, DOOR.h, C.timber);
-  rect(ctx, DOOR.x + 1, DOOR.y + DOOR.h - 6, DOOR.w / 2 - 2, 5, C.plank[2]);
-  rect(ctx, DOOR.x + DOOR.w / 2 + 1, DOOR.y + DOOR.h - 6, DOOR.w / 2 - 2, 5, C.plank[2]);
-
-  // Shop window (right) with a bench below it.
-  const sw = SHOP_WINDOW;
-  rect(ctx, sw.x - 1, sw.y - 1, sw.w + 2, sw.h + 2, C.timber);
-  rect(ctx, sw.x - 2, BASE - 7, sw.w + 4, 2, C.plank[3]);
-  rect(ctx, sw.x - 2, BASE - 5, sw.w + 4, 1, C.plank[0]);
-  rect(ctx, sw.x - 1, BASE - 4, 2, 4, C.plank[1]);
-  rect(ctx, sw.x + sw.w - 1, BASE - 4, 2, 4, C.plank[1]);
-
-  // Hanging signboard between the door and the shop window: a tea bowl.
-  const sx = DOOR.x + DOOR.w + 2;
-  rect(ctx, sx, LOWER_TOP + 3, 5, 14, C.timber);
-  rect(ctx, sx + 1, LOWER_TOP + 4, 3, 12, C.paper);
-  rect(ctx, sx + 1, LOWER_TOP + 6, 3, 1, C.timber);
-  rect(ctx, sx + 2, LOWER_TOP + 8, 1, 3, C.timber);
-  rect(ctx, sx + 1, LOWER_TOP + 12, 3, 2, C.norenShade);
+  // Raised veranda, with dark gaps between its supports.
+  rect(c, L - 1, BASE - 3, R - L + 2, 3, C.ink);
+  rect(c, L - 2, BASE - 3, R - L + 4, 1, C.plank[2]);
+  for (let x = L; x < R; x += 8) rect(c, x, BASE - 2, 6, 1, C.plank[0]);
+  const bench = SHOP_WINDOW.x - 2;
+  rect(c, bench, BASE - 7, 21, 2, C.timber);
+  rect(c, bench, BASE - 7, 21, 1, C.plank[3]);
+  for (const x of [bench + 1, bench + 18]) rect(c, x, BASE - 5, 2, 2, C.ink);
 }
 
-/** The noren: a split cloth curtain hanging over the top of the doorway. */
-export function drawNoren(ctx: Ctx): void {
-  const x = DOOR.x - 2;
-  const y = DOOR.y - 2;
-  const width = DOOR.w + 4;
-  rect(ctx, x - 1, y, width + 2, 1, C.timber); // the rod
-  rect(ctx, x, y + 1, width, 8, C.noren);
-  rect(ctx, x, y + 1, width, 1, C.norenShade);
-  rect(ctx, x, y + 8, width, 1, C.norenShade);
-  // Two slits make three panels; each panel carries a small pale crest.
-  for (let panel = 0; panel < 3; panel++) {
-    const px = x + panel * 8;
-    if (panel > 0) rect(ctx, px, y + 4, 1, 5, C.glass);
-    rect(ctx, px + 3, y + 3, 3, 3, C.norenMark);
-    rect(ctx, px + 4, y + 4, 1, 1, C.noren);
+// Cool sky reflections at noon, lamplight falling across the paper at dusk.
+const daylight = ['#35415b', '#45617b', '#628da1', '#91c5ca', '#c9e5d3'];
+const lamplight = ['#b54732', '#eb7436', '#ffa944', '#ffd876', '#fff1b0'];
+function panes(c: Ctx, box: WindowBox, lit: boolean, spacing: number) {
+  const { x, y, w, h } = box;
+  const colors = lit ? lamplight : daylight;
+  for (let row = 0; row < h; row++) {
+    rect(c, x, y + row, w, 1, colors[Math.floor(row * 5 / h)]);
+    if (!lit && row > 1 && row < 7) {
+      rect(c, x + 6 - row, y + row, 2, 1, '#cef4ed8a');
+    }
+  }
+  for (let dx = spacing - 1; dx < w - 1; dx += spacing) {
+    rect(c, x + dx, y, 1, h, C.timber);
+  }
+  rect(c, x, y + 3, w, 1, C.timber);
+}
+
+export function drawGlass(c: Ctx, lit: boolean) {
+  const { x, y, radius } = ROUND_WINDOW;
+  const r = radius - 1;
+  for (let dy = -r; dy <= r; dy++) {
+    const half = Math.floor(Math.sqrt(r * r - dy * dy));
+    const color = (lit ? lamplight : daylight)[Math.floor((dy + r) * 5 / (2 * r + 1))];
+    rect(c, x - half, y + dy, half * 2 + 1, 1, color);
+  }
+  rect(c, x - r, y, 2 * r + 1, 1, C.timber);
+  rect(c, x, y - r, 1, 2 * r + 1, C.timber);
+  if (!lit) rect(c, x - 3, y - 2, 2, 1, '#fffadb');
+
+  for (const w of UPPER_WINDOWS) panes(c, w, lit, w.w === 21 ? 7 : 8);
+  panes(c, LATTICE_WINDOW, lit, 3);
+  panes(c, SHOP_WINDOW, lit, 9);
+  for (const dx of [DOOR.x + 2, DOOR.x + 12]) {
+    rect(c, dx, BASE - 16, 6, 8, lit ? C.glow : '#ffdda0');
+    rect(c, dx, BASE - 16, 6, 2, lit ? '#f89b42' : C.plasterShade);
+    rect(c, dx + 3, BASE - 16, 1, 8, C.timber);
+    rect(c, dx, BASE - 13, 6, 1, C.timber);
   }
 }
 
-/** The paper lantern hanging from the eave. `lit` = glowing, at night. */
-export function drawLantern(ctx: Ctx, lit: boolean): void {
+export function drawNoren(c: Ctx) {
+  const x = DOOR.x - 1;
+  const y = DOOR.y;
+  rect(c, x - 1, y, 24, 1, C.ink);
+  // A pair of indigo cloth panels with a split, embroidered blossom.
+  for (const dx of [0, 11]) {
+    rect(c, x + dx, y + 1, 11, 8, '#293a54');
+    rect(c, x + dx, y + 2, 10, 6, '#355976');
+    rect(c, x + dx + 1, y + 2, 2, 6, '#4e8393');
+    rect(c, x + dx + 1, y + 7, 9, 1, '#81bcb9');
+  }
+  drawSprite(c, ['..ww.ww..','.wwwwwww.','wwww.wwww','.wwwwwww.','..ww.ww..'], x + 6, y + 2, { w: '#ffedba' });
+}
+
+// The cord stays attached to the eave when the shade shifts in a breeze.
+const lantern = [
+  '..kkk..', '.ksssk.', '.saabs.', 'ksaabsk', 'ksaaaak',
+  'ksssssk', 'ksaabsk', 'ksaaask', '.ssssS.', '..kkk..', '...d...', '...s...',
+];
+export function drawLantern(c: Ctx, lit: boolean, offset: number) {
   const { x, y } = LANTERN;
-  rect(ctx, x + 2, y, 1, 2, C.timber); // cord
-  rect(ctx, x + 1, y + 2, 3, 1, C.timber); // top cap
-  rect(ctx, x, y + 3, 5, 6, lit ? C.lanternLit : C.lantern);
-  rect(ctx, x + 1, y + 3, 1, 6, lit ? C.glow : C.lanternShine);
-  rect(ctx, x, y + 5, 5, 1, lit ? C.glowDeep : C.norenShade); // a rib
-  rect(ctx, x + 1, y + 9, 3, 1, C.timber); // bottom cap
-}
-
-/**
- * Every pane of glass, plus the bars in front of it.
- * `lit` = warm light from inside (used by the lights layer at night).
- */
-export function drawGlass(ctx: Ctx, lit: boolean): void {
-  const pane = lit ? C.glow : C.glass;
-  const shine = lit ? C.paper : C.glassShine;
-
-  // Upper window: three panes, each split by a cross bar.
-  const w = UPPER_WINDOW;
-  for (let i = 0; i < w.panes; i++) {
-    const x = w.x + 1 + i * (w.paneW + 1);
-    rect(ctx, x, w.y, w.paneW, w.h, pane);
-    rect(ctx, x + 1, w.y + 1, 2, 1, shine);
-    rect(ctx, x + 1, w.y + 2, 1, 1, shine);
-    rect(ctx, x, w.y + 5, w.paneW, 1, C.timber);
-    rect(ctx, x + 3, w.y, 1, w.h, C.timberLight);
-  }
-
-  // Round window with a cross.
-  const rw = ROUND_WINDOW;
-  disc(ctx, rw.x, rw.y, rw.radius - 1, pane);
-  rect(ctx, rw.x - 2, rw.y - 3, 2, 1, shine);
-  rect(ctx, rw.x - rw.radius + 1, rw.y, rw.radius * 2 - 1, 1, C.timber);
-  rect(ctx, rw.x, rw.y - rw.radius + 1, 1, rw.radius * 2 - 1, C.timber);
-
-  // Lattice window: glass behind thin upright bars.
-  const lw = LATTICE_WINDOW;
-  rect(ctx, lw.x, lw.y, lw.w, lw.h, pane);
-  for (let x = lw.x + 1; x < lw.x + lw.w; x += 2) rect(ctx, x, lw.y, 1, lw.h, C.plank[2]);
-  rect(ctx, lw.x, lw.y + 4, lw.w, 1, C.plank[1]);
-
-  // Door: the upper part of each sliding panel is a paper-and-lattice screen.
-  for (const dx of [DOOR.x + 1, DOOR.x + DOOR.w / 2 + 1]) {
-    const dw = DOOR.w / 2 - 2;
-    rect(ctx, dx, DOOR.y + 7, dw, DOOR.h - 14, lit ? C.glow : C.paper);
-    for (let x = dx + 2; x < dx + dw; x += 3) rect(ctx, x, DOOR.y + 7, 1, DOOR.h - 14, C.plank[1]);
-    rect(ctx, dx, DOOR.y + 10, dw, 1, C.plank[1]);
-  }
-
-  // Shop window: glass with a shelf of small pots and bowls on show.
-  const sw = SHOP_WINDOW;
-  rect(ctx, sw.x, sw.y, sw.w, sw.h, pane);
-  rect(ctx, sw.x + 1, sw.y + 1, 3, 1, shine);
-  rect(ctx, sw.x + 1, sw.y + 2, 1, 2, shine);
-  rect(ctx, sw.x + sw.w / 2, sw.y, 1, sw.h, C.timber);
-  rect(ctx, sw.x, sw.y + sw.h - 3, sw.w, 1, C.plank[2]);
-  const wares = [C.norenMark, C.lantern, '#6fa8a0', C.plank[3], '#e9b44c'];
-  wares.forEach((color, i) => rect(ctx, sw.x + 1 + i * 3 + (i > 2 ? 2 : 0), sw.y + sw.h - 5, 2, 2, color));
+  rect(c, x, y - 2, 1, 3, C.ink);
+  drawSprite(c, lantern, x - 3 + offset, y, {
+    k: C.ink, s: lit ? '#f5782b' : '#aa3542', S: C.tile[1],
+    a: lit ? '#ffd354' : '#f95740', b: lit ? '#fff5a8' : '#ffb25d', d: C.plank[3],
+  });
 }
